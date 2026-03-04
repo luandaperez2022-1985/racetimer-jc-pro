@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RACERTIMER JC PRO — Inscripción</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090d;--surf:#0d1117;--panel:#111820;--border:#1e2d3d;--accent:#00e5ff;--red:#ff3d57;--gold:#ffd700;--text:#e0eaf5;--muted:#4a6070;--green:#39ff14;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow-x:hidden;padding-top:64px;}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,229,255,.008) 2px,rgba(0,229,255,.008) 4px);pointer-events:none;z-index:9998;}
+nav{position:fixed;top:0;width:100%;z-index:100;background:rgba(7,9,13,.96);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.nav-logo{font-family:'Bebas Neue',cursive;font-size:22px;letter-spacing:5px;color:var(--accent);text-shadow:0 0 20px rgba(0,229,255,.4);text-decoration:none;}
+.nav-logo em{color:var(--red);font-style:normal;}
+.nav-links{display:flex;gap:0;list-style:none;}
+.nav-links a{font-family:'Bebas Neue',cursive;font-size:13px;letter-spacing:2px;color:var(--muted);text-decoration:none;padding:8px 14px;border-bottom:2px solid transparent;transition:all .2s;display:block;}
+.nav-links a:hover{color:var(--accent);}
+.nav-links a.active{color:var(--red);border-bottom-color:var(--red);}
+.nav-cta{font-family:'Bebas Neue',cursive;font-size:12px;letter-spacing:2px;background:var(--accent);color:#000;padding:8px 18px;text-decoration:none;transition:all .2s;}
+.nav-cta:hover{background:#33eeff;}
+.page-hero{padding:56px 32px 40px;text-align:center;border-bottom:1px solid var(--border);background:linear-gradient(180deg,rgba(255,61,87,.06) 0%,transparent 100%);}
+.eyebrow{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:4px;color:var(--red);margin-bottom:14px;}
+.page-hero h1{font-family:'Bebas Neue',cursive;font-size:56px;letter-spacing:6px;color:var(--red);text-shadow:0 0 30px rgba(255,61,87,.3);margin-bottom:14px;}
+.page-hero p{color:var(--muted);font-size:14px;letter-spacing:1.5px;max-width:560px;margin:0 auto;line-height:1.7;}
+/* MAIN LAYOUT */
+.main{display:grid;grid-template-columns:1fr 1.1fr;gap:32px;padding:40px 32px;max-width:1100px;margin:0 auto;}
+@media(max-width:860px){.main{grid-template-columns:1fr;}}
+/* INFO BLOCKS */
+.info-col h2{font-family:'Bebas Neue',cursive;font-size:26px;letter-spacing:3px;color:var(--text);margin-bottom:20px;}
+.iblock{background:var(--panel);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.iblock h4{font-family:'Bebas Neue',cursive;font-size:13px;letter-spacing:2px;color:var(--accent);margin-bottom:12px;}
+.price-tbl{width:100%;}
+.price-tbl td{padding:6px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,.05);}
+.price-tbl td:last-child{text-align:right;color:var(--gold);font-weight:700;font-family:'Share Tech Mono',monospace;}
+.price-tbl tr:last-child td{border-bottom:none;}
+.cat-row{display:flex;justify-content:space-between;font-size:12px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.04);color:var(--muted);}
+.cat-row span{color:var(--text);}
+.cat-row:last-child{border-bottom:none;}
+/* FORM EMBED */
+.form-col{}
+.form-box{background:var(--panel);border:1px solid var(--border);padding:36px;text-align:center;}
+.form-icon{font-size:48px;margin-bottom:16px;}
+.form-box h3{font-family:'Bebas Neue',cursive;font-size:22px;letter-spacing:3px;color:var(--text);margin-bottom:8px;}
+.form-box p{color:var(--muted);font-size:13px;margin-bottom:20px;line-height:1.7;}
+.form-placeholder{background:var(--bg);border:1px dashed var(--border);padding:40px 20px;margin-bottom:20px;}
+.form-placeholder p{color:var(--muted);font-size:12px;line-height:1.7;}
+.form-placeholder strong{color:var(--accent);}
+.btn-red{font-family:'Bebas Neue',cursive;font-size:14px;letter-spacing:3px;background:var(--red);color:#fff;padding:13px 32px;border:none;cursor:pointer;clip-path:polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);transition:all .2s;text-decoration:none;display:inline-block;}
+.btn-red:hover{background:#ff5570;box-shadow:0 0 24px rgba(255,61,87,.4);}
+/* RULES */
+.rules-section{padding:0 32px 40px;max-width:1100px;margin:0 auto;}
+.rules-section h3{font-family:'Bebas Neue',cursive;font-size:22px;letter-spacing:3px;color:var(--gold);margin-bottom:20px;}
+.rules-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;}
+.rule{background:var(--panel);border:1px solid var(--border);padding:18px;transition:all .2s;}
+.rule:hover{border-color:rgba(0,229,255,.2);}
+.ri{font-size:26px;margin-bottom:10px;}
+.rt{font-family:'Bebas Neue',cursive;font-size:13px;letter-spacing:2px;color:var(--accent);margin-bottom:5px;}
+.rd{font-size:11px;color:var(--muted);line-height:1.6;}
+/* FOOTER */
+footer{background:var(--surf);border-top:1px solid var(--border);padding:40px 32px 24px;}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:28px;max-width:1100px;margin:0 auto 28px;}
+.flo{font-family:'Bebas Neue',cursive;font-size:18px;letter-spacing:4px;color:var(--accent);margin-bottom:8px;}
+.flo em{color:var(--red);font-style:normal;}
+.fpa{font-size:12px;color:var(--muted);line-height:1.7;}
+.fh{font-family:'Bebas Neue',cursive;font-size:12px;letter-spacing:3px;color:var(--muted);margin-bottom:12px;}
+.fc a{display:block;font-size:12px;color:var(--muted);text-decoration:none;margin-bottom:7px;transition:color .2s;}
+.fc a:hover{color:var(--accent);}
+.fbot{max-width:1100px;margin:0 auto;padding-top:18px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+.fbot p{font-size:11px;letter-spacing:1px;color:var(--muted);}
+.fbot em{color:var(--accent);font-style:normal;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--border);}
+@media(max-width:700px){.nav-links{display:none;}.main,.rules-section{padding-left:16px;padding-right:16px;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="inicio.html">RACE<em>TIMER</em> <span style="font-size:11px;color:var(--muted);letter-spacing:2px">JC PRO</span></a>
+  <ul class="nav-links">
+    <li><a href="inicio.html">INICIO</a></li>
+    <li><a href="cronometro.html">CRONÓMETRO</a></li>
+    <li><a href="resultados.html">RESULTADOS</a></li>
+    <li><a href="inscripcion.html" class="active">INSCRIPCIÓN</a></li>
+    <li><a href="nosotros.html">NOSOTROS</a></li>
+  </ul>
+  <a class="nav-cta" href="inscripcion.html">INSCRÍBETE</a>
+</nav>
+
+<div class="page-hero">
+  <div class="eyebrow">&#9997; REGISTRO OFICIAL</div>
+  <h1>INSCRIPCIÓN</h1>
+  <p>Completa el formulario antes del cierre de registro. Cupos limitados por categoría.</p>
+</div>
+
+<div class="main">
+  <!-- INFO -->
+  <div class="info-col">
+    <h2>INFORMACIÓN DE LA CARRERA</h2>
+    <div class="iblock">
+      <h4>&#128197; FECHA Y LUGAR</h4>
+      <div style="font-size:13px;color:var(--muted);line-height:2;">
+        <div>&#128205; <span style="color:var(--text)">Parque Mirador Sur, Santo Domingo, DO</span></div>
+        <div>&#128336; <span style="color:var(--text)">Sábado, [FECHA DE LA CARRERA]</span></div>
+        <div>&#9196; <span style="color:var(--text)">Salida oficial: 6:00 AM</span></div>
+        <div>&#128683; <span style="color:var(--text)">Cierre de inscripciones: [FECHA]</span></div>
+        <div>&#127873; <span style="color:var(--text)">Recogida de kit: Viernes 4:00–8:00 PM</span></div>
+      </div>
+    </div>
+    <div class="iblock">
+      <h4>&#127939; DISTANCIAS Y PRECIOS</h4>
+      <table class="price-tbl">
+        <tr><td>5K — Todas las categorías</td><td>RD$ 500</td></tr>
+        <tr><td>10K — Todas las categorías</td><td>RD$ 700</td></tr>
+        <tr><td>21K — Media maratón</td><td>RD$ 1,000</td></tr>
+        <tr><td>42K — Maratón completo</td><td>RD$ 1,500</td></tr>
+        <tr><td style="color:var(--green)">Sub-18 (cualquier distancia)</td><td style="color:var(--green)">GRATIS</td></tr>
+      </table>
+    </div>
+    <div class="iblock">
+      <h4>&#127942; GRUPOS DE EDAD</h4>
+      <div class="cat-row">SUB-18<span>Menores de 18 años</span></div>
+      <div class="cat-row">18–29<span>Categoría Juvenil / Absoluta</span></div>
+      <div class="cat-row">30–39<span>Categoría B</span></div>
+      <div class="cat-row">40–49<span>Máster A</span></div>
+      <div class="cat-row">50–59<span>Máster B</span></div>
+      <div class="cat-row">60+<span>Grand Máster</span></div>
+    </div>
+    <div class="iblock">
+      <h4>&#127873; KIT DEL CORREDOR INCLUYE</h4>
+      <div style="font-size:13px;color:var(--muted);line-height:2;">
+        &#10003; <span style="color:var(--text)">Dorsal con número oficial</span><br>
+        &#10003; <span style="color:var(--text)">Camiseta técnica oficial</span><br>
+        &#10003; <span style="color:var(--text)">Medalla de participación</span><br>
+        &#10003; <span style="color:var(--text)">Hidratación en puntos de ruta</span><br>
+        &#10003; <span style="color:var(--text)">Certificado digital de tiempo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORM -->
+  <div class="form-col">
+    <div class="form-box">
+      <div class="form-icon">&#128203;</div>
+      <h3>FORMULARIO DE INSCRIPCIÓN</h3>
+      <p>Completa todos los campos. Recibirás confirmación por email con tu número de dorsal asignado.</p>
+      <!-- ══ REEMPLAZA ESTE BLOQUE CON TU GOOGLE FORM ══
+           En Google Sites: Insertar → Google Forms → tu formulario
+           O pega aquí: <iframe src="https://docs.google.com/forms/d/e/TU_FORM_ID/viewform?embedded=true" width="100%" height="800" frameborder="0"></iframe>
+      -->
+      <div class="form-placeholder">
+        <p>&#128203; <strong>INSERTAR GOOGLE FORM AQUÍ</strong><br><br>
+        En Google Sites: <strong>Insertar → Google Forms</strong><br>
+        selecciona tu formulario de inscripción<br><br>
+        O copia el código embed de Google Forms:<br>
+        <code style="font-size:10px;color:var(--muted);">&lt;iframe src="TU_URL_FORM"&gt;&lt;/iframe&gt;</code></p>
+      </div>
+      <a class="btn-red" href="#">INSCRIBIRSE AHORA</a>
+      <div style="margin-top:16px;font-size:11px;color:var(--muted);line-height:1.8;">
+        &#128274; Pago por transferencia bancaria o tarjeta<br>
+        &#128231; Confirmación inmediata por email<br>
+        &#8635; Reembolso hasta 7 días antes del evento
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RULES -->
+<div class="rules-section">
+  <h3>&#128221; REGLAMENTO DE LA CARRERA</h3>
+  <div class="rules-grid">
+    <div class="rule"><div class="ri">&#128100;</div><div class="rt">IDENTIFICACIÓN</div><div class="rd">Presentar cédula o pasaporte al recoger el kit. Sin ID no se entrega dorsal.</div></div>
+    <div class="rule"><div class="ri">&#128683;</div><div class="rt">AURICULARES</div><div class="rd">Prohibido en 21K y 42K. En 5K y 10K solo un auricular permitido.</div></div>
+    <div class="rule"><div class="ri">&#9997;</div><div class="rt">DORSAL VISIBLE</div><div class="rd">El dorsal debe estar visible en el pecho en todo momento durante la carrera.</div></div>
+    <div class="rule"><div class="ri">&#128640;</div><div class="rt">TIEMPO LÍMITE</div><div class="rd">5K: 1h · 10K: 2h · 21K: 3.5h · 42K: 6h. Fuera de tiempo: no clasificado.</div></div>
+    <div class="rule"><div class="ri">&#128690;</div><div class="rt">BICICLETAS</div><div class="rd">Prohibido acompañar a los corredores en bicicleta o cualquier vehículo.</div></div>
+    <div class="rule"><div class="ri">&#128139;</div><div class="rt">TRANSFERENCIAS</div><div class="rd">Las inscripciones son intransferibles. No se puede ceder el dorsal a otra persona.</div></div>
+    <div class="rule"><div class="ri">&#128248;</div><div class="rt">FOTOGRAFÍAS</div><div class="rd">Al inscribirte autorizas el uso de imágenes del evento para redes sociales y prensa.</div></div>
+    <div class="rule"><div class="ri">&#127973;</div><div class="rt">DESCALIFICACIÓN</div><div class="rd">El incumplimiento de cualquier norma podrá resultar en descalificación inmediata.</div></div>
+  </div>
+</div>
+
+<footer>
+  <div class="fg">
+    <div><div class="flo">RACE<em>TIMER</em> JC PRO</div><p class="fpa">Sistema profesional de cronometraje.<br>© 2026 Jessica A. Cordones.</p></div>
+    <div class="fc"><div class="fh">PÁGINAS</div><a href="inicio.html">Inicio</a><a href="cronometro.html">Cronómetro</a><a href="resultados.html">Resultados</a><a href="inscripcion.html">Inscripción</a><a href="nosotros.html">Nosotros</a></div>
+    <div class="fc"><div class="fh">CONTACTO</div><a href="#">&#128231; info@racertimer-jc.com</a><a href="#">&#127758; Santo Domingo, DO</a></div>
+  </div>
+  <div class="fbot">
+    <p>© 2026 <em>JESSICA A. CORDONES</em> · RACERTIMER JC PRO · TODOS LOS DERECHOS RESERVADOS</p>
+    <p>Hecho con &#10084; para el atletismo dominicano</p>
+  </div>
+</footer>
+</body>
+</html>

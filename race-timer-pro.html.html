@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RACE TIMER PRO</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07090d; --surf: #0d1117; --panel: #111820; --border: #1e2d3d;
+  --accent: #00e5ff; --red: #ff3d57; --gold: #ffd700;
+  --text: #e0eaf5; --muted: #4a6070; --green: #39ff14; --dim: #1a2535;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:'Rajdhani',sans-serif; min-height:100vh; overflow-x:hidden; }
+body::before { content:''; position:fixed; inset:0; background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,229,255,.01) 2px,rgba(0,229,255,.01) 4px); pointer-events:none; z-index:999; }
+
+/* ── HEADER ── */
+header { position:sticky; top:0; z-index:100; background:rgba(7,9,13,.97); backdrop-filter:blur(16px); border-bottom:1px solid var(--border); padding:0 20px; height:60px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.logo { font-family:'Bebas Neue',cursive; font-size:26px; letter-spacing:6px; color:var(--accent); text-shadow:0 0 20px rgba(0,229,255,.4); white-space:nowrap; }
+.logo em { color:var(--red); font-style:normal; }
+.hright { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.pill { display:flex; align-items:center; gap:6px; font-family:'Share Tech Mono',monospace; font-size:11px; color:var(--muted); }
+.pill b { font-size:15px; font-weight:700; }
+.live-dot { width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); animation:pulse 1.2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.4;transform:scale(.7);} }
+.clock-box { text-align:right; }
+.clock-time { font-family:'Share Tech Mono',monospace; font-size:22px; color:var(--accent); text-shadow:0 0 12px rgba(0,229,255,.4); line-height:1; }
+.clock-date { font-size:10px; letter-spacing:1px; color:var(--muted); text-transform:uppercase; }
+#saveFlash { font-family:'Share Tech Mono',monospace; font-size:11px; letter-spacing:1.5px; color:var(--green); opacity:0; transition:opacity .4s; }
+
+/* ── UPLOAD ── */
+#uploadZone { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:calc(100vh - 60px); padding:40px 20px; gap:24px; }
+.restore-box { background:rgba(0,229,255,.06); border:1px solid rgba(0,229,255,.3); padding:14px 20px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; max-width:660px; width:100%; }
+.restore-box .ri { flex:1; font-size:13px; line-height:1.6; }
+.restore-box .ri strong { color:var(--accent); font-family:'Share Tech Mono',monospace; }
+.restore-box .rb { display:flex; gap:8px; }
+.drop-card { background:var(--surf); border:2px dashed var(--border); padding:56px 80px; text-align:center; cursor:pointer; transition:all .2s; max-width:660px; width:100%; }
+.drop-card:hover, .drop-card.over { border-color:var(--accent); background:rgba(0,229,255,.04); box-shadow:0 0 40px rgba(0,229,255,.1); }
+.drop-icon { font-size:56px; margin-bottom:14px; opacity:.7; }
+.drop-title { font-family:'Bebas Neue',cursive; font-size:32px; letter-spacing:4px; color:var(--accent); margin-bottom:8px; }
+.drop-sub { color:var(--muted); font-size:14px; letter-spacing:1px; margin-bottom:22px; }
+#fileInput { display:none; }
+.hint-box { background:var(--panel); border:1px solid var(--border); padding:18px 24px; max-width:660px; width:100%; }
+.hint-box h3 { font-family:'Bebas Neue',cursive; font-size:16px; letter-spacing:3px; color:var(--gold); margin-bottom:12px; }
+.col-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:7px; }
+.col-tag { background:var(--bg); border:1px solid var(--border); padding:5px 10px; font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
+.col-tag span { color:var(--accent); display:block; font-size:10px; }
+.col-tag.hi { border-color:rgba(255,215,0,.4); background:rgba(255,215,0,.04); }
+.col-tag.hi span { color:var(--gold); }
+.hint-notes { margin-top:11px; font-size:11px; color:var(--muted); line-height:1.8; }
+.hint-notes b { color:var(--accent); }
+
+/* ── APP ── */
+#appZone { display:none; }
+.btn { font-family:'Rajdhani',sans-serif; font-weight:700; font-size:12px; letter-spacing:2px; padding:8px 16px; border:none; cursor:pointer; text-transform:uppercase; transition:all .15s; clip-path:polygon(7px 0%,100% 0%,calc(100%-7px) 100%,0% 100%); white-space:nowrap; }
+.btn-green { background:var(--green); color:#000; } .btn-green:hover { background:#50ff28; }
+.btn-red   { background:var(--red); color:#fff; }   .btn-red:hover   { background:#ff5570; }
+.btn-cyan  { background:transparent; color:var(--accent); border:1px solid var(--accent); } .btn-cyan:hover { background:rgba(0,229,255,.1); }
+.btn-gold  { background:var(--gold); color:#000; }  .btn-gold:hover  { background:#ffe44d; }
+.btn-dim   { background:rgba(255,255,255,.05); color:var(--muted); border:1px solid var(--border); } .btn-dim:hover { color:var(--text); background:rgba(255,255,255,.1); }
+.btn-danger{ background:rgba(255,61,87,.12); color:var(--red); border:1px solid rgba(255,61,87,.3); } .btn-danger:hover { background:rgba(255,61,87,.25); }
+.btn-exp   { background:rgba(0,229,255,.08); color:var(--accent); border:1px solid rgba(0,229,255,.25); font-size:11px; padding:7px 13px; clip-path:none; } .btn-exp:hover { background:rgba(0,229,255,.2); }
+.btn-exp-g { background:rgba(57,255,20,.08); color:var(--green); border:1px solid rgba(57,255,20,.25); font-size:11px; padding:7px 13px; clip-path:none; } .btn-exp-g:hover { background:rgba(57,255,20,.2); }
+.btn-exp-y { background:rgba(255,215,0,.08); color:var(--gold); border:1px solid rgba(255,215,0,.25); font-size:11px; padding:7px 13px; clip-path:none; } .btn-exp-y:hover { background:rgba(255,215,0,.2); }
+.btn-exp-r { background:rgba(255,61,87,.08); color:var(--red); border:1px solid rgba(255,61,87,.25); font-size:11px; padding:7px 13px; clip-path:none; } .btn-exp-r:hover { background:rgba(255,61,87,.2); }
+
+.master-bar { background:var(--surf); border-bottom:1px solid var(--border); padding:11px 20px; display:flex; gap:9px; align-items:center; flex-wrap:wrap; }
+.master-label { font-family:'Bebas Neue',cursive; font-size:13px; letter-spacing:3px; color:var(--muted); white-space:nowrap; }
+.session-bar { background:rgba(57,255,20,.04); border-bottom:1px solid rgba(57,255,20,.12); padding:5px 20px; display:flex; align-items:center; gap:14px; font-size:11px; letter-spacing:1px; color:var(--muted); flex-wrap:wrap; }
+
+/* ── CATEGORY BAR ── */
+.cat-bar { background:var(--bg); border-bottom:1px solid var(--border); padding:7px 20px; display:flex; gap:5px; flex-wrap:wrap; align-items:center; }
+.cat-label { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-right:4px; white-space:nowrap; }
+.cat-btn { font-family:'Rajdhani',sans-serif; font-size:11px; font-weight:600; letter-spacing:1px; text-transform:uppercase; padding:3px 9px; background:transparent; border:1px solid var(--border); color:var(--muted); cursor:pointer; transition:all .15s; }
+.cat-btn.on, .cat-btn:hover { border-color:var(--gold); color:var(--gold); background:rgba(255,215,0,.07); }
+
+/* ── TABS ── */
+.tabs { background:var(--surf); border-bottom:1px solid var(--border); padding:0 20px; display:flex; }
+.tab { font-family:'Bebas Neue',cursive; font-size:14px; letter-spacing:2px; padding:11px 20px; border-bottom:2px solid transparent; color:var(--muted); cursor:pointer; transition:all .15s; white-space:nowrap; }
+.tab.on { color:var(--accent); border-bottom-color:var(--accent); }
+.tab:hover { color:var(--text); }
+
+/* ── FILTER BAR ── */
+.filter-bar { background:var(--panel); padding:9px 20px; display:flex; gap:8px; align-items:center; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+.filter-label { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); }
+.fbtn { font-family:'Rajdhani',sans-serif; font-size:11px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; padding:4px 10px; background:transparent; border:1px solid var(--border); color:var(--muted); cursor:pointer; transition:all .15s; }
+.fbtn.on, .fbtn:hover { border-color:var(--accent); color:var(--accent); background:rgba(0,229,255,.07); }
+.search { margin-left:auto; background:var(--surf); border:1px solid var(--border); color:var(--text); font-family:'Rajdhani',sans-serif; font-size:13px; padding:5px 12px; outline:none; width:210px; }
+.search:focus { border-color:var(--accent); }
+.search::placeholder { color:var(--muted); }
+
+/* ── GRID / CARDS ── */
+#gridWrap { padding:15px 20px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(175px,1fr)); gap:9px; }
+.card { background:var(--panel); border:1px solid var(--border); padding:11px; position:relative; transition:border-color .2s, box-shadow .2s; animation:cardIn .22s ease both; }
+@keyframes cardIn { from{opacity:0;transform:translateY(8px);} to{opacity:1;transform:translateY(0);} }
+.card:hover { border-color:rgba(0,229,255,.25); }
+.card.running  { border-color:rgba(57,255,20,.4); box-shadow:0 0 10px rgba(57,255,20,.07); }
+.card.finished { border-color:rgba(255,215,0,.5); box-shadow:0 0 10px rgba(255,215,0,.1); }
+.card-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; }
+.card-bib { font-family:'Bebas Neue',cursive; font-size:20px; color:var(--accent); }
+.status-dot { width:6px; height:6px; border-radius:50%; background:var(--muted); }
+.status-dot.running  { background:var(--green); box-shadow:0 0 6px var(--green); animation:pulse 1s infinite; }
+.status-dot.finished { background:var(--gold); box-shadow:0 0 6px var(--gold); }
+.card-name { font-size:12px; font-weight:700; color:var(--text); margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.card-dob  { font-size:10px; color:var(--muted); font-family:'Share Tech Mono',monospace; margin-bottom:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.card-tags { display:flex; gap:4px; margin-bottom:6px; flex-wrap:wrap; }
+.tag { font-size:9px; letter-spacing:.8px; text-transform:uppercase; padding:2px 5px; background:var(--bg); border:1px solid var(--border); color:var(--muted); }
+.tag.dist { color:var(--red); border-color:rgba(255,61,87,.3); }
+.tag.demo { color:var(--gold); border-color:rgba(255,215,0,.3); }
+.tag.team { color:var(--accent); border-color:rgba(0,229,255,.25); }
+.card-time { font-family:'Share Tech Mono',monospace; font-size:19px; color:var(--text); margin-bottom:7px; line-height:1; }
+.card.running  .card-time { color:var(--green); text-shadow:0 0 8px rgba(57,255,20,.3); }
+.card.finished .card-time { color:var(--gold); text-shadow:0 0 8px rgba(255,215,0,.3); }
+.card-btns { display:flex; gap:3px; }
+.cbtn { flex:1; font-family:'Rajdhani',sans-serif; font-size:10px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; padding:5px 3px; border:none; cursor:pointer; transition:all .12s; }
+.cbtn-start  { background:rgba(57,255,20,.12); color:var(--green); border:1px solid rgba(57,255,20,.3); }
+.cbtn-start:hover  { background:rgba(57,255,20,.28); }
+.cbtn-stop   { background:rgba(255,61,87,.12); color:var(--red); border:1px solid rgba(255,61,87,.3); }
+.cbtn-stop:hover   { background:rgba(255,61,87,.28); }
+.cbtn-reset  { background:rgba(0,229,255,.08); color:var(--accent); border:1px solid rgba(0,229,255,.2); }
+.cbtn-reset:hover  { background:rgba(0,229,255,.2); }
+.rank-badge { position:absolute; top:-1px; right:-1px; font-family:'Bebas Neue',cursive; font-size:11px; letter-spacing:1px; padding:2px 7px; background:var(--gold); color:#000; }
+
+/* ── RESULTS ── */
+#resultsZone { display:none; }
+.export-bar { padding:11px 20px; background:var(--surf); border-bottom:1px solid var(--border); display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.export-label { font-family:'Bebas Neue',cursive; font-size:13px; letter-spacing:3px; color:var(--muted); margin-right:4px; }
+.results-wrap { padding-top:16px; }
+.cat-section { background:var(--surf); border:1px solid var(--border); margin:0 20px 18px; }
+.cat-header { background:var(--panel); padding:11px 16px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--border); }
+.cat-name { font-family:'Bebas Neue',cursive; font-size:19px; letter-spacing:3px; color:var(--gold); }
+.cat-count { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); }
+.rtable { width:100%; border-collapse:collapse; }
+.rtable th { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); padding:7px 14px; text-align:left; border-bottom:1px solid var(--border); }
+.rtable td { padding:8px 14px; border-bottom:1px solid rgba(255,255,255,.03); font-size:13px; vertical-align:middle; }
+.rtable tr:hover td { background:rgba(255,255,255,.02); }
+.r-pos { font-family:'Bebas Neue',cursive; font-size:21px; color:var(--muted); width:34px; }
+.r-pos.g1 { color:var(--gold); } .r-pos.g2 { color:#c0c0c0; } .r-pos.g3 { color:#cd7f32; }
+.r-bib  { font-family:'Share Tech Mono',monospace; color:var(--accent); }
+.r-name { font-weight:700; font-size:13px; }
+.r-dob  { font-size:10px; color:var(--muted); font-family:'Share Tech Mono',monospace; }
+.r-time { font-family:'Share Tech Mono',monospace; color:var(--gold); font-size:14px; font-weight:700; }
+.r-diff { font-family:'Share Tech Mono',monospace; font-size:11px; color:var(--muted); }
+.r-badge { font-size:10px; letter-spacing:1px; padding:2px 7px; }
+.r-badge.run  { color:var(--green); border:1px solid rgba(57,255,20,.3); background:rgba(57,255,20,.07); }
+.r-badge.wait { color:var(--muted); border:1px solid var(--border); }
+#resultsInfo { margin-left:auto; font-size:12px; color:var(--muted); }
+
+/* ── RACE CLOCK ── */
+.race-clock { position:fixed; bottom:18px; left:20px; background:rgba(13,17,23,.93); border:1px solid var(--border); padding:7px 15px; backdrop-filter:blur(10px); z-index:50; }
+.rc-label { font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:1px; }
+.rc-time  { font-family:'Share Tech Mono',monospace; font-size:22px; color:var(--accent); text-shadow:0 0 12px rgba(0,229,255,.3); }
+
+/* ── TOAST ── */
+.toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--panel); border:1px solid var(--accent); color:var(--text); font-family:'Rajdhani',sans-serif; font-size:14px; padding:10px 24px; z-index:9999; opacity:0; transition:all .3s; pointer-events:none; white-space:nowrap; }
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ── PRINT (PDF) ── */
+@media print {
+  header, .master-bar, .session-bar, .cat-bar, .tabs, .filter-bar,
+  .race-clock, #gridWrap, .export-bar, #uploadZone { display:none !important; }
+  #appZone, #resultsZone { display:block !important; }
+  .results-wrap { padding-top:0; }
+  body { background:#fff; color:#000; }
+  .cat-section { border:1px solid #ccc; margin:0 0 14px; page-break-inside:avoid; }
+  .cat-header { background:#eee; } .cat-name { color:#000; }
+  .rtable th { color:#444; border-bottom:1px solid #ccc; }
+  .rtable td { border-bottom:1px solid #eee; color:#000; }
+  .r-time { color:#000 !important; } .r-bib { color:#333 !important; } .r-dob { color:#666 !important; }
+  .r-pos.g1, .r-pos.g2, .r-pos.g3 { color:#000 !important; font-weight:bold; }
+}
+
+/* ── MISC ── */
+.empty { padding:60px 20px; text-align:center; color:var(--muted); font-family:'Bebas Neue',cursive; font-size:22px; letter-spacing:3px; grid-column:1/-1; }
+::-webkit-scrollbar { width:5px; } ::-webkit-scrollbar-track { background:var(--bg); } ::-webkit-scrollbar-thumb { background:var(--border); }
+@media(max-width:600px) { .grid { grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); } .drop-card { padding:36px 20px; } }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<header>
+  <div class="logo">RACE<em>TIMER</em> <span style="font-size:12px;color:var(--muted);letter-spacing:2px">PRO</span></div>
+  <div class="hright">
+    <div class="live-dot"></div>
+    <div class="pill">TOTAL <b id="hTotal" style="color:var(--accent)">0</b></div>
+    <div class="pill">CORRIENDO <b id="hRunning" style="color:var(--green)">0</b></div>
+    <div class="pill">FINALIZADOS <b id="hFinished" style="color:var(--gold)">0</b></div>
+    <span id="saveFlash">&#10003; GUARDADO</span>
+    <div class="clock-box">
+      <div class="clock-time" id="clockTime">--:--:--</div>
+      <div class="clock-date" id="clockDate">---</div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════ UPLOAD ZONE ═══════════ -->
+<div id="uploadZone">
+
+  <div class="restore-box" id="restoreBox" style="display:none">
+    <div class="ri">
+      &#128190; Sesi&#243;n guardada &mdash; <strong id="snapDate">&#8212;</strong><br>
+      <span id="snapSummary" style="font-size:12px;color:var(--muted)"></span>
+    </div>
+    <div class="rb">
+      <button class="btn btn-green" onclick="doRestore()">&#8617; RESTAURAR</button>
+      <button class="btn btn-danger" onclick="doDiscard()">&#10005; DESCARTAR</button>
+    </div>
+  </div>
+
+  <div class="drop-card" id="dropZone">
+    <div class="drop-icon">&#128202;</div>
+    <div class="drop-title">CARGAR PARTICIPANTES</div>
+    <div class="drop-sub">Arrastra tu Excel aqu&#237; o haz clic para seleccionar</div>
+    <button class="btn btn-gold" style="clip-path:none;padding:12px 32px;font-size:14px;letter-spacing:3px"
+            onclick="document.getElementById('fileInput').click()">
+      SELECCIONAR .XLSX / .CSV
+    </button>
+    <input type="file" id="fileInput" accept=".xlsx,.xls,.csv">
+    <div style="margin-top:14px;font-size:12px;color:var(--muted)">Formatos: .xlsx &middot; .xls &middot; .csv</div>
+  </div>
+
+  <div class="hint-box">
+    <h3>&#128203; COLUMNAS RECONOCIDAS</h3>
+    <div class="col-grid">
+      <div class="col-tag">N&#250;mero / Bib<span>Dorsal del atleta</span></div>
+      <div class="col-tag">Nombre<span>Primer nombre</span></div>
+      <div class="col-tag">Apellido<span>Apellido(s)</span></div>
+      <div class="col-tag hi">Fecha Nacimiento<span>&#8594; Calcula edad auto.</span></div>
+      <div class="col-tag">Edad<span>Si no hay fecha nac.</span></div>
+      <div class="col-tag">Sexo / G&#233;nero<span>M / F</span></div>
+      <div class="col-tag">Equipo / Club<span>Nombre del equipo</span></div>
+      <div class="col-tag">Distancia<span>5K, 10K, 21K, 42K</span></div>
+    </div>
+    <div class="hint-notes">
+      &#128197; Fechas: DD/MM/AAAA &middot; AAAA-MM-DD &middot; serial de Excel<br>
+      &#128190; Auto-guardado cada 5 seg y al cerrar pesta&#241;a<br>
+      &#9000; Atajos: <b>Espacio</b>=iniciar todos &middot; <b>Esc</b>=detener &middot; <b>S</b>=guardar manual
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ APP ZONE ═══════════ -->
+<div id="appZone">
+
+  <div class="master-bar">
+    <span class="master-label">CONTROL</span>
+    <button class="btn btn-green"  onclick="startAll()">&#9654; INICIAR TODOS</button>
+    <button class="btn btn-red"    onclick="stopAll()">&#9632; DETENER TODOS</button>
+    <button class="btn btn-cyan"   onclick="resetAll()">&#8635; RESET</button>
+    <button class="btn btn-gold"   onclick="manualSave()" style="margin-left:auto">&#128190; GUARDAR</button>
+    <button class="btn btn-dim"    onclick="goBack()">&#128194; NUEVO ARCHIVO</button>
+  </div>
+
+  <div class="session-bar">
+    <span style="color:var(--green)">&#128190; AUTO-GUARDADO ACTIVO</span>
+    <span id="lastSaved">&#8212;</span>
+    <span style="margin-left:auto;cursor:pointer;color:var(--red)" onclick="clearSaved()">&#128465; BORRAR SESI&#211;N</span>
+  </div>
+
+  <div class="cat-bar" id="catBar">
+    <span class="cat-label">CATEGOR&#205;A:</span>
+  </div>
+
+  <div class="tabs">
+    <div class="tab on" id="tabTimers"  onclick="showTab('timers')">&#9201; CRON&#211;METROS</div>
+    <div class="tab"    id="tabResults" onclick="showTab('results')">&#127942; RESULTADOS</div>
+  </div>
+
+  <!-- TIMERS VIEW -->
+  <div id="timersView">
+    <div class="filter-bar">
+      <span class="filter-label">ESTADO:</span>
+      <button class="fbtn on"  onclick="setFilter('all',this)">TODOS</button>
+      <button class="fbtn"     onclick="setFilter('idle',this)">EN ESPERA</button>
+      <button class="fbtn"     onclick="setFilter('running',this)">CORRIENDO</button>
+      <button class="fbtn"     onclick="setFilter('finished',this)">FINALIZADOS</button>
+      <input class="search" type="text" id="searchBox" placeholder="Nombre, dorsal, equipo, fecha..." oninput="doSearch(this.value)">
+    </div>
+    <div id="gridWrap"><div class="grid" id="grid"></div></div>
+  </div>
+
+  <!-- RESULTS VIEW -->
+  <div id="resultsZone">
+    <div class="export-bar">
+      <span class="export-label">EXPORTAR:</span>
+      <button class="btn btn-exp-g" onclick="exportExcel()">&#128202; EXCEL (.xlsx)</button>
+      <button class="btn btn-exp"   onclick="exportCSV()">&#128196; CSV</button>
+      <button class="btn btn-exp-y" onclick="exportWord()">&#128196; WORD (.doc)</button>
+      <button class="btn btn-exp-r" onclick="exportPDF()">&#128196; PDF</button>
+      <span id="resultsInfo">0 finalizados</span>
+    </div>
+    <div class="results-wrap" id="resultsCont"></div>
+    <div style="height:40px"></div>
+  </div>
+
+</div>
+
+<!-- RACE CLOCK -->
+<div class="race-clock" id="raceClock" style="display:none">
+  <div class="rc-label">TIEMPO CARRERA</div>
+  <div class="rc-time" id="raceTime">00:00:00.0</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+var participants = [];
+var filterState  = 'all';
+var filterCat    = 'ALL';
+var searchQuery  = '';
+var rankCounter  = 1;
+var raceStart    = null;
+var raceInterval = null;
+var raceElapsed  = 0;
+var autoSaveInt  = null;
+var SAVE_KEY     = 'rtp_v7';
+
+// ═══════════════════════════════════════════════════
+// CLOCK
+// ═══════════════════════════════════════════════════
+function tickClock() {
+  var n = new Date();
+  var days   = ['DOM','LUN','MAR','MIÉ','JUE','VIE','SÁB'];
+  var months = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+  document.getElementById('clockTime').textContent = pad(n.getHours())+':'+pad(n.getMinutes())+':'+pad(n.getSeconds());
+  document.getElementById('clockDate').textContent = days[n.getDay()]+' '+n.getDate()+' '+months[n.getMonth()]+' '+n.getFullYear();
+}
+setInterval(tickClock, 1000);
+tickClock();
+
+function pad(n) { return n.toString().padStart(2,'0'); }
+
+// ═══════════════════════════════════════════════════
+// SAVE / RESTORE
+// ═══════════════════════════════════════════════════
+function saveSession() {
+  if (!participants.length) return;
+  try {
+    var data = {
+      v: 7,
+      savedAt: new Date().toISOString(),
+      rankCounter: rankCounter,
+      raceElapsed: raceElapsed,
+      participants: participants.map(function(p) {
+        return {
+          id: p.id, bib: p.bib, firstName: p.firstName, lastName: p.lastName,
+          fullName: p.fullName, age: p.age, dobStr: p.dobStr,
+          gender: p.gender, team: p.team, distance: p.distance, category: p.category,
+          state: p.state === 'running' ? 'idle' : p.state,
+          elapsed: p.elapsed, displayTime: p.displayTime, rank: p.rank
+        };
+      })
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    // Flash indicator
+    var el = document.getElementById('saveFlash');
+    el.style.opacity = '1';
+    clearTimeout(el._t);
+    el._t = setTimeout(function() { el.style.opacity = '0'; }, 2000);
+    // Update last saved text
+    var n = new Date();
+    document.getElementById('lastSaved').textContent = 'Guardado ' + pad(n.getHours()) + ':' + pad(n.getMinutes()) + ':' + pad(n.getSeconds());
+  } catch(e) {}
+}
+
+function manualSave() { saveSession(); showToast('💾 Guardado manualmente'); }
+
+function startAutoSave() {
+  clearInterval(autoSaveInt);
+  autoSaveInt = setInterval(saveSession, 5000);
+}
+
+function checkSavedSession() {
+  try {
+    var raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    var data = JSON.parse(raw);
+    if (!data.participants || !data.participants.length) return;
+    var d = new Date(data.savedAt);
+    document.getElementById('snapDate').textContent =
+      pad(d.getDate()) + '/' + pad(d.getMonth()+1) + '/' + d.getFullYear() +
+      ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    var finished = data.participants.filter(function(p) { return p.state === 'finished'; }).length;
+    document.getElementById('snapSummary').textContent =
+      data.participants.length + ' participantes — ' + finished + ' finalizados';
+    document.getElementById('restoreBox').style.display = 'flex';
+  } catch(e) {}
+}
+
+function doRestore() {
+  try {
+    var data = JSON.parse(localStorage.getItem(SAVE_KEY));
+    participants = data.participants.map(function(p) {
+      return {
+        id: p.id, bib: p.bib, firstName: p.firstName, lastName: p.lastName,
+        fullName: p.fullName, age: p.age, dobStr: p.dobStr || '—',
+        gender: p.gender, team: p.team, distance: p.distance, category: p.category,
+        state: p.state, elapsed: p.elapsed || 0,
+        displayTime: p.displayTime || '00:00:00.0', rank: p.rank,
+        interval: null, startTime: null
+      };
+    });
+    rankCounter  = data.rankCounter || 1;
+    raceElapsed  = data.raceElapsed || 0;
+    if (raceElapsed > 0) {
+      document.getElementById('raceTime').textContent = formatTime(raceElapsed);
+      document.getElementById('raceClock').style.display = 'block';
+    }
+    buildCatBar();
+    showApp();
+    renderGrid();
+    updateStats();
+    startAutoSave();
+    var d = new Date(data.savedAt);
+    showToast('✅ Sesión restaurada — guardada ' + pad(d.getHours()) + ':' + pad(d.getMinutes()));
+  } catch(e) {
+    showToast('⚠ Error al restaurar sesión');
+  }
+}
+
+function doDiscard() {
+  localStorage.removeItem(SAVE_KEY);
+  document.getElementById('restoreBox').style.display = 'none';
+  showToast('🗑 Sesión descartada');
+}
+
+function clearSaved() {
+  if (confirm('¿Borrar sesión guardada?')) {
+    localStorage.removeItem(SAVE_KEY);
+    showToast('🗑 Sesión borrada');
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// DATE → AGE
+// ═══════════════════════════════════════════════════
+function calcAge(raw) {
+  if (raw === null || raw === undefined || raw === '') return null;
+  var d = null;
+  if (typeof raw === 'number' && raw > 1000) {
+    // Excel serial date
+    d = new Date(Math.round((raw - 25569) * 86400 * 1000));
+  } else {
+    var s = String(raw).trim();
+    if (!s) return null;
+    var m;
+    // DD/MM/YYYY or DD-MM-YYYY
+    if ((m = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})$/))) {
+      d = new Date(m[3] + '-' + m[2].padStart(2,'0') + '-' + m[1].padStart(2,'0'));
+      if (isNaN(d.getTime())) {
+        d = new Date(m[3] + '-' + m[1].padStart(2,'0') + '-' + m[2].padStart(2,'0'));
+      }
+    // YYYY/MM/DD or YYYY-MM-DD
+    } else if ((m = s.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})$/))) {
+      d = new Date(m[1] + '-' + m[2].padStart(2,'0') + '-' + m[3].padStart(2,'0'));
+    } else {
+      d = new Date(s);
+    }
+  }
+  if (!d || isNaN(d.getTime())) return null;
+  var today = new Date();
+  var age = today.getFullYear() - d.getFullYear();
+  var dm  = today.getMonth() - d.getMonth();
+  if (dm < 0 || (dm === 0 && today.getDate() < d.getDate())) age--;
+  return (age > 0 && age < 120) ? age : null;
+}
+
+function excelSerialToStr(n) {
+  var d = new Date(Math.round((n - 25569) * 86400 * 1000));
+  return pad(d.getDate()) + '/' + pad(d.getMonth()+1) + '/' + d.getFullYear();
+}
+
+// ═══════════════════════════════════════════════════
+// FILE UPLOAD
+// ═══════════════════════════════════════════════════
+var dropZone = document.getElementById('dropZone');
+var fileInput = document.getElementById('fileInput');
+
+dropZone.addEventListener('dragover',  function(e) { e.preventDefault(); dropZone.classList.add('over'); });
+dropZone.addEventListener('dragleave', function()  { dropZone.classList.remove('over'); });
+dropZone.addEventListener('drop', function(e) {
+  e.preventDefault(); dropZone.classList.remove('over');
+  if (e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', function(e) {
+  if (e.target.files[0]) readFile(e.target.files[0]);
+});
+
+function readFile(file) {
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var wb   = XLSX.read(new Uint8Array(e.target.result), {type: 'array'});
+      var rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {defval: ''});
+      if (!rows.length) { showToast('⚠ Archivo vacío'); return; }
+      loadParticipants(rows);
+    } catch(err) {
+      showToast('⚠ Error al leer archivo: ' + err.message);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function normKey(s) {
+  return String(s).toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, '');
+}
+
+function findCol(keys, aliases) {
+  for (var i = 0; i < aliases.length; i++) {
+    var al = normKey(aliases[i]);
+    var found = keys.find(function(k) {
+      var nk = normKey(k);
+      return nk === al || nk.includes(al);
+    });
+    if (found !== undefined) return found;
+  }
+  return null;
+}
+
+function loadParticipants(rows) {
+  var keys   = Object.keys(rows[0]);
+  var cBib   = findCol(keys, ['numero','num','bib','dorsal','id','n']);
+  var cFirst = findCol(keys, ['nombre','name','firstname','primer']);
+  var cLast  = findCol(keys, ['apellido','lastname','surname','segundo']);
+  var cDOB   = findCol(keys, ['fechanacimiento','fechanac','nacimiento','dob','birthdate','birthday','fecha_nac','fnacimiento','nacido','fecnac','f.nac']);
+  var cAge   = findCol(keys, ['edad','age','anos']);
+  var cGender= findCol(keys, ['sexo','genero','gender','sex']);
+  var cTeam  = findCol(keys, ['equipo','club','team','grupo']);
+  var cDist  = findCol(keys, ['distancia','distance','dist','carrera','modalidad']);
+
+  var hasDOB = false;
+  participants = rows.map(function(row, i) {
+    var firstName = cFirst  ? String(row[cFirst]).trim()  : 'Corredor ' + (i+1);
+    var lastName  = cLast   ? String(row[cLast]).trim()   : '';
+    var gender    = cGender ? String(row[cGender]).trim().toUpperCase().charAt(0) : '?';
+    var team      = cTeam   ? String(row[cTeam]).trim()   : '—';
+    var distance  = cDist   ? String(row[cDist]).trim().toUpperCase() : '—';
+    var bib       = cBib    ? String(row[cBib]).trim()    : String(i+1);
+
+    var age    = 0;
+    var dobStr = '—';
+
+    if (cDOB && row[cDOB] !== '' && row[cDOB] !== null && row[cDOB] !== undefined) {
+      var rawDOB  = row[cDOB];
+      var calcAgeResult = calcAge(rawDOB);
+      if (calcAgeResult !== null) {
+        age    = calcAgeResult;
+        hasDOB = true;
+        dobStr = (typeof rawDOB === 'number') ? excelSerialToStr(rawDOB) : String(rawDOB).trim();
+      }
+    }
+    if (age === 0 && cAge) {
+      age = parseInt(row[cAge]) || 0;
+    }
+
+    var fullName = (firstName + ' ' + lastName).trim();
+    var category = buildCategory(gender, age, distance);
+
+    return {
+      id: 'p' + i + '_' + Date.now(),
+      bib: bib, firstName: firstName, lastName: lastName, fullName: fullName,
+      age: age, dobStr: dobStr, gender: gender, team: team,
+      distance: distance, category: category,
+      state: 'idle', startTime: null, elapsed: 0,
+      displayTime: '00:00:00.0', rank: null, interval: null
+    };
+  });
+
+  rankCounter = 1;
+  buildCatBar();
+  showApp();
+  renderGrid();
+  updateStats();
+  saveSession();
+  startAutoSave();
+  showToast('✅ ' + participants.length + ' participantes cargados' + (hasDOB ? ' — edad calculada desde fecha nac.' : ''));
+}
+
+// ═══════════════════════════════════════════════════
+// CATEGORIES
+// ═══════════════════════════════════════════════════
+function buildCategory(gender, age, distance) {
+  var sex   = gender === 'F' ? 'FEM' : 'MASC';
+  var group = age < 18 ? 'SUB-18' : age <= 29 ? '18-29' : age <= 39 ? '30-39' :
+              age <= 49 ? '40-49' : age <= 59 ? '50-59' : '60+';
+  return distance + ' · ' + sex + ' · ' + group;
+}
+
+function getCategories() {
+  var cats = ['ALL'];
+  var seen = {};
+  participants.forEach(function(p) {
+    if (!seen[p.category]) { seen[p.category] = true; cats.push(p.category); }
+  });
+  return cats.sort(function(a,b){ if(a==='ALL') return -1; if(b==='ALL') return 1; return a.localeCompare(b); });
+}
+
+function buildCatBar() {
+  var bar = document.getElementById('catBar');
+  bar.innerHTML = '<span class="cat-label">CATEGORÍA:</span>';
+  getCategories().forEach(function(c) {
+    var btn = document.createElement('button');
+    btn.className = 'cat-btn' + (c === 'ALL' ? ' on' : '');
+    btn.textContent = c === 'ALL' ? 'TODAS' : c;
+    btn.onclick = function() {
+      filterCat = c;
+      document.querySelectorAll('.cat-btn').forEach(function(b) { b.classList.remove('on'); });
+      btn.classList.add('on');
+      renderGrid();
+      renderResults();
+    };
+    bar.appendChild(btn);
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// TIMERS
+// ═══════════════════════════════════════════════════
+function formatTime(ms) {
+  var tenths = Math.floor(ms / 100);
+  var d = tenths % 10;
+  var s = Math.floor(tenths / 10) % 60;
+  var m = Math.floor(tenths / 600) % 60;
+  var h = Math.floor(tenths / 36000);
+  return pad(h) + ':' + pad(m) + ':' + pad(s) + '.' + d;
+}
+
+function formatDiff(ms) {
+  var secs = Math.floor(ms / 1000);
+  var s = secs % 60;
+  var m = Math.floor(secs / 60) % 60;
+  var h = Math.floor(secs / 3600);
+  return h ? pad(h) + ':' + pad(m) + ':' + pad(s) : pad(m) + ':' + pad(s);
+}
+
+function startTimer(p) {
+  if (p.state !== 'idle') return;
+  p.state = 'running';
+  p.startTime = performance.now() - p.elapsed;
+  p.interval = setInterval(function() {
+    p.elapsed = performance.now() - p.startTime;
+    p.displayTime = formatTime(p.elapsed);
+    var el = document.getElementById('td-' + p.id);
+    if (el) el.textContent = p.displayTime;
+  }, 100);
+  updateCard(p);
+  updateStats();
+}
+
+function stopTimer(p) {
+  if (p.state !== 'running') return;
+  clearInterval(p.interval);
+  p.interval = null;
+  p.state = 'finished';
+  p.rank  = rankCounter++;
+  updateCard(p);
+  updateStats();
+  saveSession();
+  if (document.getElementById('resultsZone').style.display !== 'none') renderResults();
+}
+
+function resetTimer(p) {
+  clearInterval(p.interval);
+  p.interval = null;
+  p.state = 'idle';
+  p.startTime = null;
+  p.elapsed = 0;
+  p.displayTime = '00:00:00.0';
+  p.rank = null;
+  updateCard(p);
+  updateStats();
+}
+
+// ═══════════════════════════════════════════════════
+// MASTER CONTROLS
+// ═══════════════════════════════════════════════════
+function startAll() {
+  getFiltered().forEach(function(p) { if (p.state === 'idle') startTimer(p); });
+  if (!raceStart) {
+    raceStart = performance.now();
+    document.getElementById('raceClock').style.display = 'block';
+    raceInterval = setInterval(function() {
+      raceElapsed = performance.now() - raceStart;
+      document.getElementById('raceTime').textContent = formatTime(raceElapsed);
+    }, 100);
+  }
+}
+
+function stopAll() {
+  participants.forEach(function(p) { if (p.state === 'running') stopTimer(p); });
+}
+
+function resetAll() {
+  var active = participants.filter(function(p) { return p.state !== 'idle'; }).length;
+  if (active > 0 && !confirm('¿Resetear todos los cronómetros?')) return;
+  clearInterval(raceInterval);
+  raceStart = null; raceElapsed = 0; rankCounter = 1;
+  document.getElementById('raceTime').textContent = '00:00:00.0';
+  document.getElementById('raceClock').style.display = 'none';
+  participants.forEach(function(p) { resetTimer(p); });
+  renderGrid();
+  renderResults();
+  saveSession();
+}
+
+function goBack() {
+  clearInterval(autoSaveInt);
+  clearInterval(raceInterval);
+  raceStart = null; raceElapsed = 0; rankCounter = 1;
+  participants = [];
+  document.getElementById('appZone').style.display = 'none';
+  document.getElementById('uploadZone').style.display = 'flex';
+  document.getElementById('fileInput').value = '';
+  checkSavedSession();
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER GRID
+// ═══════════════════════════════════════════════════
+function getFiltered() {
+  return participants.filter(function(p) {
+    var okState = filterState === 'all' || p.state === filterState;
+    var okCat   = filterCat === 'ALL' || p.category === filterCat;
+    var q = searchQuery.toLowerCase();
+    var okSearch = !q ||
+      p.fullName.toLowerCase().includes(q) ||
+      p.bib.toLowerCase().includes(q) ||
+      p.team.toLowerCase().includes(q) ||
+      p.distance.toLowerCase().includes(q) ||
+      p.dobStr.toLowerCase().includes(q);
+    return okState && okCat && okSearch;
+  });
+}
+
+function renderGrid() {
+  var grid = document.getElementById('grid');
+  var list = getFiltered();
+  grid.innerHTML = '';
+  if (!list.length) {
+    grid.innerHTML = '<div class="empty">SIN RESULTADOS</div>';
+    return;
+  }
+  list.forEach(function(p, i) {
+    var card = document.createElement('div');
+    card.className = 'card ' + p.state;
+    card.id = 'card-' + p.id;
+    card.style.animationDelay = Math.min(i * 0.015, 0.6) + 's';
+
+    var dobLine = p.dobStr !== '—'
+      ? '<div class="card-dob">&#128197; ' + p.dobStr + ' (' + p.age + 'a)</div>'
+      : '<div class="card-dob">Edad: ' + p.age + 'a</div>';
+
+    var rankHTML = p.rank ? '<div class="rank-badge">#' + p.rank + '</div>' : '';
+
+    card.innerHTML = rankHTML +
+      '<div class="card-top">' +
+        '<div class="card-bib">#' + p.bib + '</div>' +
+        '<div class="status-dot ' + p.state + '"></div>' +
+      '</div>' +
+      '<div class="card-name">' + p.fullName + '</div>' +
+      dobLine +
+      '<div class="card-tags">' +
+        '<span class="tag dist">' + p.distance + '</span>' +
+        '<span class="tag demo">' + p.gender + ' · ' + p.age + 'a</span>' +
+        '<span class="tag team">' + (p.team !== '—' ? p.team.substring(0,11) : 'Sin equipo') + '</span>' +
+      '</div>' +
+      '<div class="card-time" id="td-' + p.id + '">' + p.displayTime + '</div>' +
+      '<div class="card-btns">' +
+        '<button class="cbtn cbtn-start" onclick="doStart(\'' + p.id + '\')">&#9654;</button>' +
+        '<button class="cbtn cbtn-stop"  onclick="doStop(\''  + p.id + '\')">&#9632;</button>' +
+        '<button class="cbtn cbtn-reset" onclick="doReset(\'' + p.id + '\')">&#8635;</button>' +
+      '</div>';
+    grid.appendChild(card);
+  });
+}
+
+function updateCard(p) {
+  var card = document.getElementById('card-' + p.id);
+  if (!card) return;
+  card.className = 'card ' + p.state;
+  var dot = card.querySelector('.status-dot');
+  if (dot) dot.className = 'status-dot ' + p.state;
+  if (p.rank && !card.querySelector('.rank-badge')) {
+    var badge = document.createElement('div');
+    badge.className = 'rank-badge';
+    badge.textContent = '#' + p.rank;
+    card.insertBefore(badge, card.firstChild);
+  }
+}
+
+function updateStats() {
+  document.getElementById('hTotal').textContent    = participants.length;
+  document.getElementById('hRunning').textContent  = participants.filter(function(p){ return p.state==='running'; }).length;
+  document.getElementById('hFinished').textContent = participants.filter(function(p){ return p.state==='finished'; }).length;
+}
+
+function byId(id) { return participants.find(function(p){ return p.id === id; }); }
+function doStart(id) { var p = byId(id); if(p) { startTimer(p); updateCard(p); } }
+function doStop(id)  { var p = byId(id); if(p) stopTimer(p); }
+function doReset(id) { var p = byId(id); if(p) { resetTimer(p); renderGrid(); saveSession(); } }
+
+// ═══════════════════════════════════════════════════
+// RENDER RESULTS
+// ═══════════════════════════════════════════════════
+function renderResults() {
+  var scope = filterCat === 'ALL' ? participants : participants.filter(function(p){ return p.category === filterCat; });
+  var finished = scope.filter(function(p){ return p.state === 'finished'; });
+  document.getElementById('resultsInfo').textContent = finished.length + ' finalizados de ' + scope.length;
+
+  var cats = filterCat === 'ALL'
+    ? getCategories().filter(function(c){ return c !== 'ALL'; })
+    : [filterCat];
+
+  var cont = document.getElementById('resultsCont');
+  cont.innerHTML = '';
+
+  cats.forEach(function(cat) {
+    var ps = participants.filter(function(p){ return p.category === cat; });
+    if (!ps.length) return;
+    var fin = ps.filter(function(p){ return p.state==='finished'; }).sort(function(a,b){ return a.rank-b.rank; });
+    var run = ps.filter(function(p){ return p.state==='running'; });
+    var idl = ps.filter(function(p){ return p.state==='idle'; });
+    var topTime = fin.length ? fin[0].elapsed : 0;
+
+    var tbody = '';
+
+    fin.forEach(function(p, i) {
+      var posClass = i===0 ? 'g1' : i===1 ? 'g2' : i===2 ? 'g3' : '';
+      tbody += '<tr>' +
+        '<td class="r-pos ' + posClass + '">' + (i+1) + '</td>' +
+        '<td class="r-bib">#' + p.bib + '</td>' +
+        '<td><div class="r-name">' + p.fullName + '</div>' +
+          (p.dobStr !== '—' ? '<div class="r-dob">&#128197; ' + p.dobStr + '</div>' : '') +
+        '</td>' +
+        '<td style="font-size:12px;color:var(--muted)">' + p.team + '</td>' +
+        '<td style="font-size:12px;color:var(--gold);font-weight:700">' + p.age + 'a</td>' +
+        '<td class="r-time">' + p.displayTime + '</td>' +
+        '<td class="r-diff">' + (i===0 ? '—' : '+' + formatDiff(p.elapsed - topTime)) + '</td>' +
+        '<td><span style="font-size:10px;color:var(--gold)">&#10003; FIN</span></td>' +
+      '</tr>';
+    });
+
+    run.forEach(function(p) {
+      tbody += '<tr>' +
+        '<td class="r-pos">—</td>' +
+        '<td class="r-bib">#' + p.bib + '</td>' +
+        '<td><div class="r-name">' + p.fullName + '</div>' +
+          (p.dobStr !== '—' ? '<div class="r-dob">&#128197; ' + p.dobStr + '</div>' : '') +
+        '</td>' +
+        '<td style="font-size:12px;color:var(--muted)">' + p.team + '</td>' +
+        '<td style="font-size:12px;color:var(--gold);font-weight:700">' + p.age + 'a</td>' +
+        '<td class="r-time" style="color:var(--green);font-size:13px" id="rte-' + p.id + '">' + p.displayTime + '</td>' +
+        '<td>—</td>' +
+        '<td><span class="r-badge run">CORRIENDO</span></td>' +
+      '</tr>';
+    });
+
+    idl.forEach(function(p) {
+      tbody += '<tr style="opacity:.3">' +
+        '<td class="r-pos">—</td>' +
+        '<td class="r-bib">#' + p.bib + '</td>' +
+        '<td><div class="r-name">' + p.fullName + '</div></td>' +
+        '<td style="font-size:12px;color:var(--muted)">' + p.team + '</td>' +
+        '<td style="font-size:12px;color:var(--muted)">' + p.age + 'a</td>' +
+        '<td style="color:var(--muted)">—</td>' +
+        '<td>—</td>' +
+        '<td><span class="r-badge wait">ESPERA</span></td>' +
+      '</tr>';
+    });
+
+    var section = document.createElement('div');
+    section.className = 'cat-section';
+    section.innerHTML =
+      '<div class="cat-header">' +
+        '<div class="cat-name">' + cat + '</div>' +
+        '<div class="cat-count">' + fin.length + ' fin · ' + run.length + ' corriendo · ' + idl.length + ' espera</div>' +
+      '</div>' +
+      '<table class="rtable">' +
+        '<thead><tr>' +
+          '<th>POS</th><th>DORSAL</th><th>ATLETA / FECHA NAC.</th>' +
+          '<th>EQUIPO</th><th>EDAD</th><th>TIEMPO</th><th>DIF.</th><th>ESTADO</th>' +
+        '</tr></thead>' +
+        '<tbody>' + tbody + '</tbody>' +
+      '</table>';
+    cont.appendChild(section);
+  });
+
+  if (!cont.children.length) {
+    cont.innerHTML = '<div class="empty">AÚN NO HAY FINALIZADOS</div>';
+  }
+}
+
+// Live update running times in results
+setInterval(function() {
+  if (document.getElementById('resultsZone').style.display !== 'none') {
+    participants.filter(function(p){ return p.state==='running'; }).forEach(function(p) {
+      var el = document.getElementById('rte-' + p.id);
+      if (el) el.textContent = p.displayTime;
+    });
+  }
+}, 200);
+
+// ═══════════════════════════════════════════════════
+// EXPORT FUNCTIONS
+// ═══════════════════════════════════════════════════
+function getFinished() {
+  return participants
+    .filter(function(p){ return p.state === 'finished'; })
+    .sort(function(a,b){ return a.rank - b.rank; });
+}
+
+function dlFile(content, name, type) {
+  var blob = new Blob([content], {type: type});
+  var url  = URL.createObjectURL(blob);
+  var a    = document.createElement('a');
+  a.href     = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+}
+
+function exportExcel() {
+  var fin = getFinished();
+  if (!fin.length) { showToast('⚠ No hay finalizados para exportar'); return; }
+  var wb = XLSX.utils.book_new();
+
+  // ── Helper to make a styled worksheet ──
+  function makeSheet(rows, colWidths) {
+    var ws = XLSX.utils.aoa_to_sheet(rows);
+    // Column widths
+    ws['!cols'] = colWidths.map(function(w){ return {wch: w}; });
+    // Style header row (row 0)
+    var range = XLSX.utils.decode_range(ws['!ref']);
+    for (var C = range.s.c; C <= range.e.c; C++) {
+      var hdrCell = XLSX.utils.encode_cell({r:0, c:C});
+      if (!ws[hdrCell]) continue;
+      ws[hdrCell].s = {
+        font:    { bold: true, color: { rgb: '000000' }, sz: 11 },
+        fill:    { fgColor: { rgb: 'FFD700' }, patternType: 'solid' },
+        alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+        border: {
+          top:    { style:'thin', color:{rgb:'999999'} },
+          bottom: { style:'thin', color:{rgb:'999999'} },
+          left:   { style:'thin', color:{rgb:'999999'} },
+          right:  { style:'thin', color:{rgb:'999999'} }
+        }
+      };
+    }
+    // Style data rows
+    for (var R = 1; R <= range.e.r; R++) {
+      var isEven = R % 2 === 0;
+      var rowBg  = isEven ? 'F5F5F5' : 'FFFFFF';
+      var isTop3 = R <= 3;
+      for (var C2 = range.s.c; C2 <= range.e.c; C2++) {
+        var cellAddr = XLSX.utils.encode_cell({r:R, c:C2});
+        if (!ws[cellAddr]) ws[cellAddr] = {t:'s', v:''};
+        var fg = rowBg;
+        if (isTop3 && C2 === 0) {
+          fg = R===1 ? 'FFD700' : R===2 ? 'C0C0C0' : 'CD7F32';
+        }
+        ws[cellAddr].s = {
+          fill: { fgColor: { rgb: fg }, patternType: 'solid' },
+          font: { sz: 10, bold: C2 === 2 },
+          alignment: { vertical: 'center' },
+          border: {
+            top:    { style:'thin', color:{rgb:'DDDDDD'} },
+            bottom: { style:'thin', color:{rgb:'DDDDDD'} },
+            left:   { style:'thin', color:{rgb:'DDDDDD'} },
+            right:  { style:'thin', color:{rgb:'DDDDDD'} }
+          }
+        };
+      }
+    }
+    return ws;
+  }
+
+  // ── Sheet 1: All ──
+  var hdr = ['#','Dorsal','Nombre completo','Fecha Nac.','Edad','Sexo','Equipo','Distancia','Categoría','Tiempo','Diferencia'];
+  var topAll = fin[0].elapsed;
+  var allRows = [hdr].concat(fin.map(function(p,i){
+    return [i+1, p.bib, p.fullName, p.dobStr, p.age, p.gender,
+            p.team, p.distance, p.category, p.displayTime,
+            i===0?'—':'+'+formatDiff(p.elapsed-topAll)];
+  }));
+  var ws0 = makeSheet(allRows, [5,8,24,14,6,6,18,10,28,12,10]);
+  XLSX.utils.book_append_sheet(wb, ws0, 'Todos');
+
+  // ── Per-category sheets ──
+  var catNames = [];
+  fin.forEach(function(p){ if(catNames.indexOf(p.category)===-1) catNames.push(p.category); });
+  catNames.sort().forEach(function(cat){
+    var ps  = fin.filter(function(p){ return p.category===cat; });
+    var top = ps[0].elapsed;
+    var rows = [['Pos.','Dorsal','Atleta','Fecha Nac.','Edad','Sexo','Equipo','Tiempo','Diferencia']].concat(
+      ps.map(function(p,i){
+        return [i+1,p.bib,p.fullName,p.dobStr,p.age,p.gender,p.team,p.displayTime,
+                i===0?'—':'+'+formatDiff(p.elapsed-top)];
+      }));
+    var ws = makeSheet(rows, [5,8,24,14,6,6,18,12,10]);
+    XLSX.utils.book_append_sheet(wb, ws, cat.substring(0,31));
+  });
+
+  // Write with cellStyles enabled
+  XLSX.writeFile(wb, 'resultados_'+new Date().toISOString().slice(0,10)+'.xlsx', {cellStyles:true});
+  showToast('📊 Excel con formato exportado — '+catNames.length+' categorías');
+}
+
+function exportCSV() {
+  var fin = getFinished();
+  if (!fin.length) { showToast('⚠ No hay finalizados para exportar'); return; }
+  var top  = fin[0].elapsed;
+  var rows = [['Posición','Dorsal','Nombre','Apellido','Fecha Nac.','Edad','Sexo','Equipo','Distancia','Categoría','Tiempo','Diferencia']].concat(
+    fin.map(function(p, i) {
+      return [p.rank, p.bib, p.firstName, p.lastName, p.dobStr, p.age,
+              p.gender, p.team, p.distance, p.category, p.displayTime,
+              i === 0 ? '—' : '+' + formatDiff(p.elapsed - top)];
+    })
+  );
+  var csv = rows.map(function(r) {
+    return r.map(function(c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
+  }).join('\n');
+  dlFile('\uFEFF' + csv, 'resultados_' + new Date().toISOString().slice(0,10) + '.csv', 'text/csv;charset=utf-8');
+  showToast('📄 CSV exportado');
+}
+
+function exportWord() {
+  var fin = getFinished();
+  if (!fin.length) { showToast('⚠ No hay finalizados para exportar'); return; }
+  var now = new Date();
+  var catNames = [];
+  fin.forEach(function(p) { if (catNames.indexOf(p.category) === -1) catNames.push(p.category); });
+  catNames.sort();
+
+  var tables = catNames.map(function(cat) {
+    var ps  = fin.filter(function(p){ return p.category === cat; });
+    var top = ps[0].elapsed;
+    var rows = ps.map(function(p, i) {
+      var bg = i % 2 === 0 ? '#ffffff' : '#f5f5f5';
+      return '<tr style="background:' + bg + '">' +
+        '<td style="padding:4pt 7pt;border-bottom:1pt solid #ddd"><b>' + (i+1) + '</b></td>' +
+        '<td style="padding:4pt 7pt;border-bottom:1pt solid #ddd">' + p.bib + '</td>' +
+        '<td style="padding:4pt 7pt;border-bottom:1pt solid #ddd"><b>' + p.fullName + '</b></td>' +
+        '<td style="padding:4pt 7pt;border-bottom:1pt solid #ddd">' + p.dobStr + '</td>' +
+        '<td style="padding:4pt 7pt;border-bottom:1pt solid #ddd">' + p.age + 'a</td>' +
+        '<td style="padding:4pt 7pt;border-bottom:1pt solid #ddd">' + p.team + '</td>' +
+        '<td style="padding:4pt 7pt;border-bottom:1pt solid #ddd;font-family:Courier New;font-weight:bold;color:#b87800">' + p.displayTime + '</td>' +
+        '<td style="padding:4pt 7pt;border-bottom:1pt solid #ddd;color:#888">' + (i===0 ? '—' : '+' + formatDiff(p.elapsed-top)) + '</td>' +
+      '</tr>';
+    }).join('');
+
+    return '<h2 style="font-size:13pt;color:#cc6600;margin:18pt 0 6pt;font-family:Arial">' + cat + '</h2>' +
+      '<table style="width:100%;border-collapse:collapse;font-family:Arial;font-size:10pt">' +
+        '<tr style="background:#003366;color:#ffffff">' +
+          '<th style="padding:5pt 7pt;text-align:left;font-size:9pt">Pos.</th>' +
+          '<th style="padding:5pt 7pt;text-align:left;font-size:9pt">Dorsal</th>' +
+          '<th style="padding:5pt 7pt;text-align:left;font-size:9pt">Atleta</th>' +
+          '<th style="padding:5pt 7pt;text-align:left;font-size:9pt">Fecha Nac.</th>' +
+          '<th style="padding:5pt 7pt;text-align:left;font-size:9pt">Edad</th>' +
+          '<th style="padding:5pt 7pt;text-align:left;font-size:9pt">Equipo</th>' +
+          '<th style="padding:5pt 7pt;text-align:left;font-size:9pt">Tiempo</th>' +
+          '<th style="padding:5pt 7pt;text-align:left;font-size:9pt">Diferencia</th>' +
+        '</tr>' + rows +
+      '</table>';
+  }).join('');
+
+  var dateStr = pad(now.getDate()) + '/' + pad(now.getMonth()+1) + '/' + now.getFullYear() +
+    ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+
+  var doc =
+    '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+          'xmlns:w="urn:schemas-microsoft-com:office:word" ' +
+          'xmlns="http://www.w3.org/TR/REC-html40">' +
+    '<head><meta charset="UTF-8"></head>' +
+    '<body style="font-family:Arial,sans-serif;font-size:11pt;margin:2cm">' +
+      '<h1 style="font-size:18pt;color:#003366;border-bottom:2pt solid #003366;padding-bottom:6pt">' +
+        'RESULTADOS DE CARRERA' +
+      '</h1>' +
+      '<p style="color:#666;font-size:10pt;margin-bottom:16pt">Generado: ' + dateStr + '</p>' +
+      tables +
+    '</body></html>';
+
+  dlFile(doc, 'resultados_' + new Date().toISOString().slice(0,10) + '.doc', 'application/msword');
+  showToast('📝 Word exportado');
+}
+
+function exportPDF() {
+  var fin = getFinished();
+  if (!fin.length) { showToast('⚠ No hay finalizados para exportar'); return; }
+
+  var doc = new window.jspdf.jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
+  var pageW = doc.internal.pageSize.getWidth();
+  var now   = new Date();
+  var dateStr = pad(now.getDate())+'/'+pad(now.getMonth()+1)+'/'+now.getFullYear()+
+                ' '+pad(now.getHours())+':'+pad(now.getMinutes());
+
+  // ── Cover header ──
+  doc.setFillColor(7, 9, 13);
+  doc.rect(0, 0, pageW, 28, 'F');
+  doc.setTextColor(0, 229, 255);
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(22);
+  doc.text('RACERTIMER JC PRO', pageW/2, 13, {align:'center'});
+  doc.setTextColor(180,180,180);
+  doc.setFontSize(9);
+  doc.text('RESULTADOS OFICIALES — Generado: '+dateStr, pageW/2, 20, {align:'center'});
+  doc.setTextColor(255,215,0);
+  doc.setFontSize(8);
+  doc.text('Jessica A. Cordones · racertimer-jc-pro', pageW/2, 25, {align:'center'});
+
+  var yPos = 34;
+
+  // ── Per category ──
+  var catNames = [];
+  fin.forEach(function(p){ if(catNames.indexOf(p.category)===-1) catNames.push(p.category); });
+  catNames.sort();
+
+  catNames.forEach(function(cat, ci) {
+    var ps  = fin.filter(function(p){ return p.category===cat; });
+    var top = ps[0].elapsed;
+
+    // Category title bar
+    if (yPos > 250) { doc.addPage(); yPos = 15; }
+    doc.setFillColor(17, 24, 32);
+    doc.rect(10, yPos-5, pageW-20, 10, 'F');
+    doc.setTextColor(255,215,0);
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(11);
+    doc.text(cat, 14, yPos+1);
+    doc.setTextColor(120,140,160);
+    doc.setFontSize(8);
+    doc.text(ps.length+' finalizados', pageW-14, yPos+1, {align:'right'});
+    yPos += 8;
+
+    // Table
+    var tableRows = ps.map(function(p,i){
+      return [i+1, p.bib, p.fullName, p.dobStr, p.age+'a', p.displayTime,
+              i===0?'—':'+'+formatDiff(p.elapsed-top)];
+    });
+
+    doc.autoTable({
+      startY: yPos,
+      margin: {left:10, right:10},
+      head: [['#','Dorsal','Atleta','Fecha Nac.','Edad','Tiempo','Dif.']],
+      body: tableRows,
+      theme: 'grid',
+      headStyles: {
+        fillColor: [0,60,80],
+        textColor: [0,229,255],
+        fontStyle: 'bold',
+        fontSize: 8,
+        halign: 'center'
+      },
+      bodyStyles: { fontSize: 8, cellPadding: 2 },
+      columnStyles: {
+        0: { halign:'center', cellWidth:8,  fontStyle:'bold' },
+        1: { halign:'center', cellWidth:14 },
+        2: { cellWidth:52 },
+        3: { halign:'center', cellWidth:24 },
+        4: { halign:'center', cellWidth:12 },
+        5: { halign:'center', cellWidth:22, textColor:[200,160,0], fontStyle:'bold' },
+        6: { halign:'center', cellWidth:18, textColor:[120,140,160] }
+      },
+      didParseCell: function(data) {
+        if (data.section === 'body' && data.row.index < 3 && data.column.index === 0) {
+          var colors = [[180,140,0],[150,150,150],[160,100,50]];
+          data.cell.styles.textColor = colors[data.row.index] || [80,80,80];
+          data.cell.styles.fontStyle = 'bold';
+          data.cell.styles.fontSize  = 11;
+        }
+        if (data.section === 'body') {
+          data.cell.styles.fillColor = data.row.index % 2 === 0 ? [255,255,255] : [245,247,250];
+        }
+      },
+      didDrawPage: function(data) {
+        // Footer
+        doc.setFontSize(7);
+        doc.setTextColor(120,120,120);
+        doc.text('RACERTIMER JC PRO · racertimer-jc-pro · Jessica A. Cordones',
+          pageW/2, doc.internal.pageSize.getHeight()-8, {align:'center'});
+        doc.text('Pág. '+doc.internal.getCurrentPageInfo().pageNumber,
+          pageW-12, doc.internal.pageSize.getHeight()-8);
+      }
+    });
+
+    yPos = doc.lastAutoTable.finalY + 10;
+    if (ci < catNames.length-1 && yPos > 240) { doc.addPage(); yPos = 15; }
+  });
+
+  doc.save('resultados_'+new Date().toISOString().slice(0,10)+'.pdf');
+  showToast('📄 PDF generado y descargado correctamente');
+}
+
+// ═══════════════════════════════════════════════════
+// TAB / FILTER / SEARCH
+// ═══════════════════════════════════════════════════
+function showTab(tab) {
+  var isTimers = tab === 'timers';
+  document.getElementById('timersView').style.display  = isTimers ? 'block' : 'none';
+  document.getElementById('resultsZone').style.display = isTimers ? 'none'  : 'block';
+  document.getElementById('tabTimers').classList.toggle('on', isTimers);
+  document.getElementById('tabResults').classList.toggle('on', !isTimers);
+  if (!isTimers) renderResults();
+}
+
+function setFilter(state, btn) {
+  filterState = state;
+  document.querySelectorAll('.fbtn').forEach(function(b) { b.classList.remove('on'); });
+  btn.classList.add('on');
+  renderGrid();
+}
+
+function doSearch(val) {
+  searchQuery = val;
+  renderGrid();
+}
+
+function showApp() {
+  document.getElementById('uploadZone').style.display = 'none';
+  document.getElementById('appZone').style.display    = 'block';
+  showTab('timers');
+}
+
+// ═══════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(function() { t.className = 'toast'; }, 3200);
+}
+
+// ═══════════════════════════════════════════════════
+// KEYBOARD
+// ═══════════════════════════════════════════════════
+document.addEventListener('keydown', function(e) {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === ' ') { e.preventDefault(); startAll(); }
+  if (e.key === 'Escape') stopAll();
+  if (e.key === 's' || e.key === 'S') manualSave();
+});
+
+window.addEventListener('beforeunload', saveSession);
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+checkSavedSession();
+</script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RACERTIMER JC PRO — Resultados</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090d;--surf:#0d1117;--panel:#111820;--border:#1e2d3d;--accent:#00e5ff;--red:#ff3d57;--gold:#ffd700;--text:#e0eaf5;--muted:#4a6070;--green:#39ff14;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow-x:hidden;padding-top:64px;}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,229,255,.008) 2px,rgba(0,229,255,.008) 4px);pointer-events:none;z-index:9998;}
+nav{position:fixed;top:0;width:100%;z-index:100;background:rgba(7,9,13,.96);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.nav-logo{font-family:'Bebas Neue',cursive;font-size:22px;letter-spacing:5px;color:var(--accent);text-shadow:0 0 20px rgba(0,229,255,.4);text-decoration:none;}
+.nav-logo em{color:var(--red);font-style:normal;}
+.nav-links{display:flex;gap:0;list-style:none;}
+.nav-links a{font-family:'Bebas Neue',cursive;font-size:13px;letter-spacing:2px;color:var(--muted);text-decoration:none;padding:8px 14px;border-bottom:2px solid transparent;transition:all .2s;display:block;}
+.nav-links a:hover{color:var(--accent);}
+.nav-links a.active{color:var(--gold);border-bottom-color:var(--gold);}
+.nav-cta{font-family:'Bebas Neue',cursive;font-size:12px;letter-spacing:2px;background:var(--accent);color:#000;padding:8px 18px;text-decoration:none;transition:all .2s;}
+.nav-cta:hover{background:#33eeff;}
+.page-hero{padding:56px 32px 0;text-align:center;border-bottom:1px solid var(--border);}
+.eyebrow{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:4px;color:var(--gold);margin-bottom:14px;}
+.page-hero h1{font-family:'Bebas Neue',cursive;font-size:56px;letter-spacing:6px;color:var(--gold);text-shadow:0 0 30px rgba(255,215,0,.3);margin-bottom:14px;}
+.page-hero p{color:var(--muted);font-size:14px;letter-spacing:1.5px;max-width:560px;margin:0 auto 0;line-height:1.7;}
+.edition-tabs{display:flex;gap:0;justify-content:center;flex-wrap:wrap;border-bottom:1px solid var(--border);padding:0 32px;}
+.etab{font-family:'Bebas Neue',cursive;font-size:13px;letter-spacing:2px;padding:12px 22px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;}
+.etab.on,.etab:hover{color:var(--gold);border-bottom-color:var(--gold);}
+.content{padding:40px 32px;}
+/* PODIUM */
+.podium-title{font-family:'Bebas Neue',cursive;font-size:26px;letter-spacing:4px;text-align:center;margin-bottom:24px;color:var(--text);}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:14px;margin-bottom:48px;flex-wrap:wrap;}
+.pp{text-align:center;background:var(--panel);border:1px solid var(--border);padding:18px 22px;min-width:150px;transition:all .2s;}
+.pp:hover{transform:translateY(-4px);}
+.p1{border-top:3px solid var(--gold);min-height:170px;display:flex;flex-direction:column;justify-content:flex-end;}
+.p2{border-top:3px solid #c0c0c0;min-height:130px;display:flex;flex-direction:column;justify-content:flex-end;}
+.p3{border-top:3px solid #cd7f32;min-height:110px;display:flex;flex-direction:column;justify-content:flex-end;}
+.p-medal{font-size:28px;margin-bottom:6px;}
+.p-pos{font-family:'Bebas Neue',cursive;font-size:38px;color:var(--gold);line-height:1;}
+.p2 .p-pos{color:#c0c0c0;} .p3 .p-pos{color:#cd7f32;}
+.p-name{font-weight:700;font-size:13px;margin-bottom:3px;}
+.p-time{font-family:'Share Tech Mono',monospace;font-size:15px;color:var(--gold);font-weight:700;}
+.p2 .p-time{color:#c0c0c0;} .p3 .p-time{color:#cd7f32;}
+.p-cat{font-size:9px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-top:3px;}
+/* TABLE */
+.table-wrap{background:var(--surf);border:1px solid var(--border);margin-bottom:32px;}
+.table-hdr{background:var(--panel);padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.table-hdr h3{font-family:'Bebas Neue',cursive;font-size:18px;letter-spacing:3px;color:var(--text);}
+.filter-btns{display:flex;gap:6px;flex-wrap:wrap;}
+.fb{font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:4px 12px;background:transparent;border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all .15s;}
+.fb.on,.fb:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,229,255,.07);}
+.search-row{padding:10px 18px;border-bottom:1px solid var(--border);}
+.srch{background:var(--panel);border:1px solid var(--border);color:var(--text);font-family:'Rajdhani',sans-serif;font-size:13px;padding:6px 14px;outline:none;width:100%;max-width:340px;}
+.srch:focus{border-color:var(--accent);}
+.srch::placeholder{color:var(--muted);}
+.rtable{width:100%;border-collapse:collapse;}
+.rtable th{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);padding:8px 16px;text-align:left;border-bottom:1px solid var(--border);}
+.rtable td{padding:9px 16px;border-bottom:1px solid rgba(255,255,255,.03);font-size:13px;vertical-align:middle;}
+.rtable tr:hover td{background:rgba(255,255,255,.02);}
+.rpos{font-family:'Bebas Neue',cursive;font-size:22px;color:var(--muted);width:36px;}
+.rpos.g1{color:var(--gold);} .rpos.g2{color:#c0c0c0;} .rpos.g3{color:#cd7f32;}
+.rbib{font-family:'Share Tech Mono',monospace;color:var(--accent);}
+.rname{font-weight:700;}
+.rdob{font-size:10px;color:var(--muted);font-family:'Share Tech Mono',monospace;}
+.rtime{font-family:'Share Tech Mono',monospace;color:var(--gold);font-size:14px;font-weight:700;}
+.rdiff{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);}
+/* SHEETS EMBED */
+.sheets-box{background:var(--panel);border:1px solid var(--border);padding:48px;text-align:center;margin-bottom:32px;}
+.sheets-icon{font-size:48px;margin-bottom:16px;}
+.sheets-box h3{font-family:'Bebas Neue',cursive;font-size:22px;letter-spacing:3px;color:var(--text);margin-bottom:8px;}
+.sheets-box p{color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:20px;max-width:520px;margin-left:auto;margin-right:auto;}
+.btn-s{font-family:'Bebas Neue',cursive;font-size:13px;letter-spacing:2px;background:transparent;color:var(--accent);padding:11px 28px;border:1px solid var(--accent);cursor:pointer;transition:all .2s;text-decoration:none;display:inline-block;}
+.btn-s:hover{background:rgba(0,229,255,.1);}
+/* FOOTER */
+footer{background:var(--surf);border-top:1px solid var(--border);padding:40px 32px 24px;}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:28px;max-width:1100px;margin:0 auto 28px;}
+.flo{font-family:'Bebas Neue',cursive;font-size:18px;letter-spacing:4px;color:var(--accent);margin-bottom:8px;}
+.flo em{color:var(--red);font-style:normal;}
+.fpa{font-size:12px;color:var(--muted);line-height:1.7;}
+.fh{font-family:'Bebas Neue',cursive;font-size:12px;letter-spacing:3px;color:var(--muted);margin-bottom:12px;}
+.fc a{display:block;font-size:12px;color:var(--muted);text-decoration:none;margin-bottom:7px;transition:color .2s;}
+.fc a:hover{color:var(--accent);}
+.fbot{max-width:1100px;margin:0 auto;padding-top:18px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+.fbot p{font-size:11px;letter-spacing:1px;color:var(--muted);}
+.fbot em{color:var(--accent);font-style:normal;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--border);}
+@media(max-width:700px){.nav-links{display:none;}.podium{gap:8px;}.pp{min-width:100px;padding:12px 14px;}.content{padding:24px 16px;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="inicio.html">RACE<em>TIMER</em> <span style="font-size:11px;color:var(--muted);letter-spacing:2px">JC PRO</span></a>
+  <ul class="nav-links">
+    <li><a href="inicio.html">INICIO</a></li>
+    <li><a href="cronometro.html">CRONÓMETRO</a></li>
+    <li><a href="resultados.html" class="active">RESULTADOS</a></li>
+    <li><a href="inscripcion.html">INSCRIPCIÓN</a></li>
+    <li><a href="nosotros.html">NOSOTROS</a></li>
+  </ul>
+  <a class="nav-cta" href="inscripcion.html">INSCRÍBETE</a>
+</nav>
+
+<div class="page-hero">
+  <div class="eyebrow">&#127942; CLASIFICACIONES OFICIALES</div>
+  <h1>RESULTADOS</h1>
+  <p>Resultados oficiales de todas las ediciones. Clasificaciones por categoría, sexo y distancia.</p>
+</div>
+
+<div class="edition-tabs">
+  <div class="etab on" onclick="setTab(this)">EDICIÓN 2026</div>
+  <div class="etab" onclick="setTab(this)">EDICIÓN 2025</div>
+  <div class="etab" onclick="setTab(this)">EDICIÓN 2024</div>
+  <div class="etab" onclick="setTab(this)">HISTÓRICO</div>
+</div>
+
+<div class="content">
+
+  <!-- PODIUM -->
+  <div class="podium-title">&#127942; PODIO GENERAL — EDICIÓN 2026</div>
+  <div class="podium">
+    <div class="pp p2"><div class="p-medal">🥈</div><div class="p-pos">2</div><div class="p-name">ATLETA EJEMPLO 2</div><div class="p-time">00:32:14.5</div><div class="p-cat">10K · MASC · 30-39</div></div>
+    <div class="pp p1"><div class="p-medal">🥇</div><div class="p-pos">1</div><div class="p-name">ATLETA EJEMPLO 1</div><div class="p-time">00:30:47.2</div><div class="p-cat">10K · MASC · 18-29</div></div>
+    <div class="pp p3"><div class="p-medal">🥉</div><div class="p-pos">3</div><div class="p-name">ATLETA EJEMPLO 3</div><div class="p-time">00:33:58.8</div><div class="p-cat">10K · FEM · 18-29</div></div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrap">
+    <div class="table-hdr">
+      <h3>TABLA DE RESULTADOS</h3>
+      <div class="filter-btns">
+        <button class="fb on" onclick="setFilt('all',this)">TODOS</button>
+        <button class="fb" onclick="setFilt('5K',this)">5K</button>
+        <button class="fb" onclick="setFilt('10K',this)">10K</button>
+        <button class="fb" onclick="setFilt('21K',this)">21K</button>
+        <button class="fb" onclick="setFilt('42K',this)">42K</button>
+      </div>
+    </div>
+    <div class="search-row">
+      <input class="srch" type="text" placeholder="Buscar por nombre, dorsal o categoría..." oninput="filterTable(this.value)">
+    </div>
+    <div style="overflow-x:auto">
+    <table class="rtable" id="resultsTable">
+      <thead>
+        <tr><th>POS</th><th>DORSAL</th><th>ATLETA</th><th>EDAD</th><th>CATEGORÍA</th><th>TIEMPO</th><th>DIFERENCIA</th></tr>
+      </thead>
+      <tbody id="tbody">
+        <tr data-cat="10K"><td class="rpos g1">1</td><td class="rbib">#001</td><td><div class="rname">ATLETA EJEMPLO UNO</div><div class="rdob">&#128197; 15/03/1998</div></td><td>28a</td><td style="font-size:11px;color:var(--muted)">10K · MASC · 18-29</td><td class="rtime">00:30:47.2</td><td class="rdiff">—</td></tr>
+        <tr data-cat="10K"><td class="rpos g2">2</td><td class="rbib">#002</td><td><div class="rname">ATLETA EJEMPLO DOS</div><div class="rdob">&#128197; 22/07/1991</div></td><td>35a</td><td style="font-size:11px;color:var(--muted)">10K · MASC · 30-39</td><td class="rtime">00:32:14.5</td><td class="rdiff">+01:27</td></tr>
+        <tr data-cat="10K"><td class="rpos g3">3</td><td class="rbib">#003</td><td><div class="rname">ATLETA EJEMPLO TRES</div><div class="rdob">&#128197; 08/11/2001</div></td><td>24a</td><td style="font-size:11px;color:var(--muted)">10K · FEM · 18-29</td><td class="rtime">00:33:58.8</td><td class="rdiff">+03:11</td></tr>
+        <tr data-cat="5K"><td class="rpos g1">1</td><td class="rbib">#042</td><td><div class="rname">ATLETA EJEMPLO CUATRO</div><div class="rdob">&#128197; 30/04/1985</div></td><td>41a</td><td style="font-size:11px;color:var(--muted)">5K · FEM · 40-49</td><td class="rtime">00:24:33.1</td><td class="rdiff">—</td></tr>
+        <tr data-cat="5K"><td class="rpos g2">2</td><td class="rbib">#017</td><td><div class="rname">ATLETA EJEMPLO CINCO</div></td><td>19a</td><td style="font-size:11px;color:var(--muted)">5K · MASC · 18-29</td><td class="rtime">00:25:10.4</td><td class="rdiff">+00:37</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- GOOGLE SHEETS EMBED PLACEHOLDER -->
+  <div class="sheets-box">
+    <div class="sheets-icon">&#128202;</div>
+    <h3>RESULTADOS EN VIVO — GOOGLE SHEETS</h3>
+    <p>Importa el Excel exportado desde el cronómetro a Google Sheets y publícalo aquí. Se actualiza automáticamente cada vez que modificas la hoja.</p>
+    <p style="font-size:11px;color:var(--muted);margin-bottom:16px">En Google Sites: <strong style="color:var(--accent)">Insertar → Hojas de cálculo de Google</strong> → selecciona tu Sheet de resultados</p>
+    <a class="btn-s" href="cronometro.html">&#9201; IR AL CRONÓMETRO</a>
+  </div>
+
+</div>
+
+<footer>
+  <div class="fg">
+    <div><div class="flo">RACE<em>TIMER</em> JC PRO</div><p class="fpa">Sistema profesional de cronometraje.<br>© 2026 Jessica A. Cordones.</p></div>
+    <div class="fc"><div class="fh">PÁGINAS</div><a href="inicio.html">Inicio</a><a href="cronometro.html">Cronómetro</a><a href="resultados.html">Resultados</a><a href="inscripcion.html">Inscripción</a><a href="nosotros.html">Nosotros</a></div>
+    <div class="fc"><div class="fh">CONTACTO</div><a href="#">&#128231; info@racertimer-jc.com</a><a href="#">&#127758; Santo Domingo, DO</a></div>
+  </div>
+  <div class="fbot">
+    <p>© 2026 <em>JESSICA A. CORDONES</em> · RACERTIMER JC PRO · TODOS LOS DERECHOS RESERVADOS</p>
+    <p>Hecho con &#10084; para el atletismo dominicano</p>
+  </div>
+</footer>
+
+<script>
+function setTab(el){document.querySelectorAll('.etab').forEach(function(t){t.classList.remove('on');});el.classList.add('on');}
+function setFilt(cat,btn){
+  document.querySelectorAll('.fb').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');
+  document.querySelectorAll('#tbody tr').forEach(function(r){
+    r.style.display=(cat==='all'||r.dataset.cat===cat)?'':'none';
+  });
+}
+function filterTable(q){
+  q=q.toLowerCase();
+  document.querySelectorAll('#tbody tr').forEach(function(r){
+    r.style.display=r.textContent.toLowerCase().includes(q)?'':'none';
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RACERTIMER JC PRO — Inicio</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090d;--surf:#0d1117;--panel:#111820;--border:#1e2d3d;--accent:#00e5ff;--red:#ff3d57;--gold:#ffd700;--text:#e0eaf5;--muted:#4a6070;--green:#39ff14;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,229,255,.008) 2px,rgba(0,229,255,.008) 4px);pointer-events:none;z-index:9998;}
+nav{position:fixed;top:0;width:100%;z-index:100;background:rgba(7,9,13,.96);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.nav-logo{font-family:'Bebas Neue',cursive;font-size:22px;letter-spacing:5px;color:var(--accent);text-shadow:0 0 20px rgba(0,229,255,.4);text-decoration:none;}
+.nav-logo em{color:var(--red);font-style:normal;}
+.nav-links{display:flex;gap:0;list-style:none;}
+.nav-links a{font-family:'Bebas Neue',cursive;font-size:13px;letter-spacing:2px;color:var(--muted);text-decoration:none;padding:8px 14px;border-bottom:2px solid transparent;transition:all .2s;display:block;}
+.nav-links a:hover{color:var(--accent);}
+.nav-links a.active{color:var(--accent);border-bottom-color:var(--accent);}
+.nav-cta{font-family:'Bebas Neue',cursive;font-size:12px;letter-spacing:2px;background:var(--accent);color:#000;padding:8px 18px;text-decoration:none;transition:all .2s;white-space:nowrap;}
+.nav-cta:hover{background:#33eeff;box-shadow:0 0 20px rgba(0,229,255,.4);}
+/* HERO */
+.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 20px 60px;overflow:hidden;}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(0,229,255,.1) 0%,transparent 60%),radial-gradient(ellipse at 80% 80%,rgba(255,61,87,.07) 0%,transparent 50%);}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:60px 60px;opacity:.25;}
+.hero-content{position:relative;z-index:1;}
+.eyebrow{font-family:'Share Tech Mono',monospace;font-size:12px;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin-bottom:20px;animation:fadeUp .5s .1s both;}
+.hero-title{font-family:'Bebas Neue',cursive;font-size:clamp(64px,12vw,130px);letter-spacing:8px;line-height:.88;margin-bottom:22px;animation:fadeUp .5s .2s both;}
+.hero-title .t1{color:var(--text);}
+.hero-title .t2{color:var(--accent);text-shadow:0 0 50px rgba(0,229,255,.5);}
+.hero-title .t3{color:var(--red);text-shadow:0 0 40px rgba(255,61,87,.4);}
+.hero-sub{font-size:16px;color:var(--muted);letter-spacing:2px;max-width:560px;margin:0 auto 40px;line-height:1.7;animation:fadeUp .5s .3s both;}
+.hero-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:60px;animation:fadeUp .5s .4s both;}
+.btn-p{font-family:'Bebas Neue',cursive;font-size:14px;letter-spacing:3px;background:var(--accent);color:#000;padding:14px 36px;border:none;cursor:pointer;clip-path:polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);transition:all .2s;text-decoration:none;display:inline-block;}
+.btn-p:hover{background:#33eeff;box-shadow:0 0 30px rgba(0,229,255,.5);transform:translateY(-2px);}
+.btn-s{font-family:'Bebas Neue',cursive;font-size:14px;letter-spacing:3px;background:transparent;color:var(--accent);padding:14px 36px;border:1px solid var(--accent);cursor:pointer;clip-path:polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);transition:all .2s;text-decoration:none;display:inline-block;}
+.btn-s:hover{background:rgba(0,229,255,.1);}
+/* COUNTDOWN */
+.cd-label{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:3px;color:var(--muted);margin-bottom:14px;animation:fadeUp .5s .45s both;}
+.countdown{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:56px;animation:fadeUp .5s .5s both;}
+.cd-block{text-align:center;background:var(--panel);border:1px solid var(--border);padding:18px 22px;min-width:86px;position:relative;}
+.cd-block::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);}
+.cd-num{font-family:'Bebas Neue',cursive;font-size:50px;color:var(--accent);text-shadow:0 0 20px rgba(0,229,255,.4);line-height:1;}
+.cd-lbl{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--muted);}
+/* STATS */
+.stats{display:flex;gap:0;justify-content:center;border-top:1px solid var(--border);width:100%;max-width:760px;margin:0 auto;animation:fadeUp .5s .55s both;}
+.stat{flex:1;padding:22px 12px;text-align:center;border-right:1px solid var(--border);}
+.stat:last-child{border-right:none;}
+.sn{font-family:'Bebas Neue',cursive;font-size:38px;color:var(--gold);text-shadow:0 0 16px rgba(255,215,0,.3);}
+.sl{font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;}
+/* FEATURES */
+.section{padding:72px 32px;max-width:1100px;margin:0 auto;}
+.sec-title{font-family:'Bebas Neue',cursive;font-size:44px;letter-spacing:5px;color:var(--text);margin-bottom:6px;}
+.sec-title span{color:var(--accent);}
+.sec-sub{color:var(--muted);font-size:13px;letter-spacing:2px;margin-bottom:44px;}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;}
+.feat{background:var(--panel);border:1px solid var(--border);padding:26px;position:relative;transition:all .25s;}
+.feat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--red));transform:scaleX(0);transform-origin:left;transition:transform .3s;}
+.feat:hover{border-color:rgba(0,229,255,.3);transform:translateY(-4px);}
+.feat:hover::before{transform:scaleX(1);}
+.fi{font-size:34px;margin-bottom:14px;}
+.ft{font-family:'Bebas Neue',cursive;font-size:19px;letter-spacing:2px;color:var(--text);margin-bottom:8px;}
+.fd{font-size:13px;color:var(--muted);line-height:1.7;}
+/* HOW IT WORKS */
+.how{background:var(--surf);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:64px 32px;}
+.how-inner{max-width:1000px;margin:0 auto;}
+.how-title{font-family:'Bebas Neue',cursive;font-size:40px;letter-spacing:5px;text-align:center;margin-bottom:6px;}
+.how-title span{color:var(--accent);}
+.how-sub{text-align:center;color:var(--muted);font-size:12px;letter-spacing:2px;margin-bottom:40px;}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0;}
+.step{padding:28px;border-right:1px solid var(--border);text-align:center;}
+.step:last-child{border-right:none;}
+.step-n{font-family:'Bebas Neue',cursive;font-size:60px;color:rgba(0,229,255,.12);line-height:1;margin-bottom:10px;}
+.step-t{font-family:'Bebas Neue',cursive;font-size:15px;letter-spacing:2px;color:var(--accent);margin-bottom:8px;}
+.step-d{font-size:12px;color:var(--muted);line-height:1.7;}
+/* FOOTER */
+footer{background:var(--surf);border-top:1px solid var(--border);padding:40px 32px 24px;}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:28px;max-width:1100px;margin:0 auto 28px;}
+.flo{font-family:'Bebas Neue',cursive;font-size:18px;letter-spacing:4px;color:var(--accent);margin-bottom:8px;}
+.flo em{color:var(--red);font-style:normal;}
+.fpa{font-size:12px;color:var(--muted);line-height:1.7;}
+.fh{font-family:'Bebas Neue',cursive;font-size:12px;letter-spacing:3px;color:var(--muted);margin-bottom:12px;}
+.fc a{display:block;font-size:12px;color:var(--muted);text-decoration:none;margin-bottom:7px;transition:color .2s;}
+.fc a:hover{color:var(--accent);}
+.soc{display:flex;gap:10px;margin-top:10px;}
+.sb{width:34px;height:34px;background:var(--panel);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;font-size:14px;text-decoration:none;color:var(--text);}
+.sb:hover{border-color:var(--accent);background:rgba(0,229,255,.1);}
+.fbot{max-width:1100px;margin:0 auto;padding-top:18px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+.fbot p{font-size:11px;letter-spacing:1px;color:var(--muted);}
+.fbot em{color:var(--accent);font-style:normal;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--border);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:translateY(0);}}
+@media(max-width:700px){.nav-links{display:none;}.hero-title{font-size:clamp(52px,14vw,90px);}.steps{grid-template-columns:1fr 1fr;}.step{border-right:none;border-bottom:1px solid var(--border);}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="inicio.html">RACE<em>TIMER</em> <span style="font-size:11px;color:var(--muted);letter-spacing:2px">JC PRO</span></a>
+  <ul class="nav-links">
+    <li><a href="inicio.html" class="active">INICIO</a></li>
+    <li><a href="cronometro.html">CRONÓMETRO</a></li>
+    <li><a href="resultados.html">RESULTADOS</a></li>
+    <li><a href="inscripcion.html">INSCRIPCIÓN</a></li>
+    <li><a href="nosotros.html">NOSOTROS</a></li>
+  </ul>
+  <a class="nav-cta" href="inscripcion.html">INSCRÍBETE</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="eyebrow">&#127939; Cronometraje profesional de carreras</div>
+    <h1 class="hero-title">
+      <div class="t1">RACE</div>
+      <div class="t2">TIMER</div>
+      <div class="t3">JC PRO</div>
+    </h1>
+    <p class="hero-sub">Sistema de cronometraje en tiempo real para atletismo y carreras populares. Preciso, rápido y profesional.</p>
+    <div class="hero-btns">
+      <a class="btn-p" href="cronometro.html">&#9201; USAR CRONÓMETRO</a>
+      <a class="btn-s" href="inscripcion.html">INSCRÍBETE AHORA</a>
+    </div>
+    <div class="cd-label">&#128197; PRÓXIMA CARRERA</div>
+    <div class="countdown">
+      <div class="cd-block"><div class="cd-num" id="dd">00</div><div class="cd-lbl">DÍAS</div></div>
+      <div class="cd-block"><div class="cd-num" id="dh">00</div><div class="cd-lbl">HORAS</div></div>
+      <div class="cd-block"><div class="cd-num" id="dm">00</div><div class="cd-lbl">MIN</div></div>
+      <div class="cd-block"><div class="cd-num" id="ds">00</div><div class="cd-lbl">SEG</div></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="sn">320+</div><div class="sl">Atletas capacidad</div></div>
+      <div class="stat"><div class="sn">100ms</div><div class="sl">Precisión</div></div>
+      <div class="stat"><div class="sn">Auto</div><div class="sl">Categorías</div></div>
+      <div class="stat"><div class="sn">3</div><div class="sl">Formatos export</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<div class="section">
+  <div class="sec-title">POR QUÉ ELEGIR <span>RACERTIMER</span></div>
+  <div class="sec-sub">TECNOLOGÍA · PRECISIÓN · PROFESIONALISMO</div>
+  <div class="feat-grid">
+    <div class="feat"><div class="fi">&#9201;</div><div class="ft">CRONOMETRAJE REAL</div><div class="fd">Precisión de 100ms por corredor. Hasta 320 atletas simultáneos, todos con control individual.</div></div>
+    <div class="feat"><div class="fi">&#128202;</div><div class="ft">CARGA MASIVA</div><div class="fd">Importa desde Excel (.xlsx) o CSV. Categorías automáticas por edad, sexo y distancia.</div></div>
+    <div class="feat"><div class="fi">&#128197;</div><div class="ft">EDAD AUTOMÁTICA</div><div class="fd">Agrega fecha de nacimiento en tu Excel y el sistema calcula edad y categoría al instante.</div></div>
+    <div class="feat"><div class="fi">&#127942;</div><div class="ft">RESULTADOS EN VIVO</div><div class="fd">Ranking por categoría actualizado en tiempo real con diferencias al líder.</div></div>
+    <div class="feat"><div class="fi">&#128196;</div><div class="ft">EXPORTACIÓN TOTAL</div><div class="fd">Descarga en Excel con colores, PDF profesional con logo, o CSV para sistemas externos.</div></div>
+    <div class="feat"><div class="fi">&#128190;</div><div class="ft">SESIÓN PERSISTENTE</div><div class="fd">Guardado automático cada 5 segundos. Si cierras el navegador tu sesión se restaura completa.</div></div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="how">
+  <div class="how-inner">
+    <div class="how-title">CÓMO <span>FUNCIONA</span></div>
+    <div class="how-sub">3 PASOS PARA CRONOMETRAR TU CARRERA</div>
+    <div class="steps">
+      <div class="step"><div class="step-n">01</div><div class="step-t">CARGA TU LISTA</div><div class="step-d">Sube tu Excel con participantes. Detecta columnas automáticamente, incluyendo fecha de nacimiento.</div></div>
+      <div class="step"><div class="step-n">02</div><div class="step-t">CRONOMETRA</div><div class="step-d">Inicia todos a la vez con la barra espaciadora. Detén individualmente cuando cada atleta cruce la meta.</div></div>
+      <div class="step"><div class="step-n">03</div><div class="step-t">EXPORTA</div><div class="step-d">Descarga resultados en PDF, Excel con formato o CSV. Listos para publicar o archivar.</div></div>
+      <div class="step"><div class="step-n">&#127942;</div><div class="step-t" style="color:var(--gold)">¡LISTO!</div><div class="step-d">Resultados oficiales al instante. Comparte en redes y publica en tu Google Site.</div></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="fg">
+    <div>
+      <div class="flo">RACE<em>TIMER</em> JC PRO</div>
+      <p class="fpa">Sistema profesional de cronometraje.<br>© 2026 Jessica A. Cordones.<br>Todos los derechos reservados.</p>
+      <div class="soc">
+        <a class="sb" href="http://facebook.com" target="_blank">f</a>
+        <a class="sb" href="http://instagram.com" target="_blank">&#9752;</a>
+        <a class="sb" href="http://twitter.com" target="_blank">&#10006;</a>
+      </div>
+    </div>
+    <div class="fc"><div class="fh">PÁGINAS</div><a href="inicio.html">Inicio</a><a href="cronometro.html">Cronómetro</a><a href="resultados.html">Resultados</a><a href="inscripcion.html">Inscripción</a><a href="nosotros.html">Nosotros</a></div>
+    <div class="fc"><div class="fh">HERRAMIENTAS</div><a href="race-timer-pro.html" target="_blank">Cronómetro PRO</a><a href="#">Excel con formato</a><a href="#">PDF profesional</a></div>
+    <div class="fc"><div class="fh">CONTACTO</div><a href="#">&#128231; info@racertimer-jc.com</a><a href="#">&#128241; +1 (000) 000-0000</a><a href="#">&#127758; Santo Domingo, DO</a></div>
+  </div>
+  <div class="fbot">
+    <p>© 2026 <em>JESSICA A. CORDONES</em> · RACERTIMER JC PRO · TODOS LOS DERECHOS RESERVADOS</p>
+    <p>Hecho con &#10084; para el atletismo dominicano</p>
+  </div>
+</footer>
+
+<script>
+var RACE = new Date('2026-06-15T06:00:00');
+function cd(){
+  var n=new Date(),d=RACE-n;
+  if(d<=0){['dd','dh','dm','ds'].forEach(function(i){document.getElementById(i).textContent='00';});return;}
+  document.getElementById('dd').textContent=String(Math.floor(d/86400000)).padStart(2,'0');
+  document.getElementById('dh').textContent=String(Math.floor((d%86400000)/3600000)).padStart(2,'0');
+  document.getElementById('dm').textContent=String(Math.floor((d%3600000)/60000)).padStart(2,'0');
+  document.getElementById('ds').textContent=String(Math.floor((d%60000)/1000)).padStart(2,'0');
+}
+setInterval(cd,1000); cd();
+</script>
+</body>
+</html>
